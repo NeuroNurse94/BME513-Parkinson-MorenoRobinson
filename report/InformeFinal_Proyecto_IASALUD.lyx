@@ -1,0 +1,7064 @@
+#LyX file created by tex2lyx 2.5
+\lyxformat 643
+\begin_document
+\begin_header
+\save_transient_properties true
+\origin D:/Desktop/Proyecto IA_SALUD/Entrega_3/Versión_Final/
+\textclass article
+\begin_preamble
+% ============================================================
+% main.tex — Informe final del proyecto BME513
+% "Clasificación del Parkinson con Enfoque Multidimensional
+%  de la Fonación: Un Enfoque Comparativo y de Interpretabilidad Clínica"
+%
+% Estructura mapeada directamente a la rúbrica de entrega final.
+% Cada sección se completará de forma incremental.
+% ============================================================
+
+
+
+% ------------------------------------------------------------
+% PAQUETES
+% ------------------------------------------------------------
+% permite escribir tildes/ñ directo en el archivo
+% codificación correcta de caracteres acentuados al compilar
+\PassOptionsToPackage{spanish}{babel}
+\usepackage{babel}
+% traduce "Figura", "Tabla", fechas, etc. al español automáticamente
+% márgenes de página
+% permite insertar imágenes (\includegraphics)
+% líneas de tabla de calidad profesional (\toprule, \midrule, \bottomrule)
+\usepackage{caption}% control fino sobre el estilo de los captions de figuras/tablas
+% notación matemática (necesaria para ecuaciones de regresión logística, etc.)
+% convierte referencias cruzadas y citas en links clicables dentro del PDF
+% estilo de citas autor-año (Swain et al., 2024) usando BibTeX
+\usepackage{xcolor}% color de texto (usado para notas de trabajo internas, quitar al final)
+
+% Configuración de hyperref: links con color sutil en vez del azul/rojo por defecto
+
+
+% ------------------------------------------------------------
+% METADATOS DEL DOCUMENTO
+% ------------------------------------------------------------
+\title{\textbf{Clasificación de la Enfermedad de Parkinson con un Enfoque \\
+Multidimensional de la Fonación: \\
+Enfoque Comparativo y de Interpretabilidad Clínica}}
+
+\author{
+    Robinson Moreno Martínez \\
+    \small Doctorado en Ciencias e Ingeniería para la Salud \\
+    \small Universidad de Valparaíso, Chile \\
+    \small Asignatura: IA para Salud (BME513)
+}
+
+\date{Julio 2026}
+
+% ============================================================
+% CUERPO DEL DOCUMENTO
+% ============================================================
+
+\end_preamble
+\use_default_options false
+\maintain_unincluded_children no
+\language spanish
+\language_package default
+\inputencoding utf8
+\fontencoding T1
+\font_roman "default" "default"
+\font_sans "default" "default"
+\font_typewriter "default" "default"
+\font_math "auto" "auto"
+\font_default_family default
+\use_non_tex_fonts false
+\font_sc false
+\font_roman_osf false
+\font_sans_osf false
+\font_typewriter_osf false
+\font_sf_scale 100 100
+\font_tt_scale 100 100
+\use_microtype false
+\use_dash_ligatures true
+\graphics default
+\default_output_format default
+\output_sync 0
+\bibtex_command default
+\index_command default
+\paperfontsize 11
+\spacing single
+\use_hyperref true
+\pdf_bookmarks 0
+\pdf_bookmarksnumbered 0
+\pdf_bookmarksopen 0
+\pdf_bookmarksopenlevel 1
+\pdf_breaklinks 0
+\pdf_pdfborder 0
+\pdf_colorlinks 1
+\pdf_backref false
+\pdf_pdfusetitle 0
+\pdf_quoted_options "linkcolor=black,citecolor=blue!50!black,urlcolor=blue!50!black"
+\papersize a4
+\use_geometry true
+\use_package amsmath 2
+\use_package amssymb 0
+\use_package cancel 0
+\use_package esint 1
+\use_package mathdots 0
+\use_package mathtools 0
+\use_package mhchem 0
+\use_package stackrel 0
+\use_package stmaryrd 0
+\use_package undertilde 0
+\cite_engine natbib
+\cite_engine_type authoryear
+\biblio_style plainnat
+\use_bibtopic false
+\use_indices false
+\paperorientation portrait
+\suppress_date false
+\justification true
+\crossref_package prettyref
+\use_minted 0
+\use_lineno false
+\index Index
+\shortcut idx
+\color #008000
+\end_index
+\secnumdepth 3
+\tocdepth 3
+\paragraph_separation indent
+\paragraph_indentation default
+\is_math_indent 0
+\math_numbering_side default
+\quotes_style french
+\dynamic_quotes 0
+\papercolumns 1
+\papersides 1
+\paperpagestyle default
+\tracking_changes false
+\output_changes false
+\change_bars false
+\html_math_output 0
+\html_css_as_file 0
+\html_be_strict false
+\docbook_table_output 0
+\docbook_mathml_prefix 1
+\docbook_mathml_version 0
+\end_header
+
+\begin_body
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+maketitle
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% RESUMEN
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Abstract
+
+\lang spanish
+La enfermedad de Parkinson (EP) se manifiesta tempranamente en alteraciones sutiles de la fonación, muchas veces imperceptibles al oído humano pero detectables mediante análisis acústico computacional. Los modelos de clasificación automática basados en Random Forest reportados en la literatura alcanzan una precisión elevada (90–98%) pero funcionan como cajas negras, lo que limita su adopción clínica. Este trabajo evalúa si un modelo interpretable —Regresión Logística con regularización L2/Elastic Net— puede alcanzar un desempeño clínicamente aceptable como herramienta de tamizaje para EP, comparándolo contra un Random Forest de referencia, utilizando el 
+\shape italic
+Parkinson's Data Set
+\shape default
+ de UCI (195 grabaciones de voz sostenida de 32 pacientes). El pipeline incluyó balance de clases con SMOTE, optimización de hiperparámetros mediante 
+\shape italic
+GridSearchCV
+\shape default
+, y dos análisis de interpretabilidad complementarios: los coeficientes de la regresión logística y los valores SHAP sobre el Random Forest. Bajo la validación estándar por grabación, el Random Forest superó consistentemente a la Regresión Logística (AUC-ROC = 0.996 vs.
+\begin_inset space \space{}
+
+\end_inset
+
+0.898). Sin embargo, se identificó fuga de datos a nivel de paciente en dicho split, ya que múltiples grabaciones de una misma persona podían quedar repartidas entre entrenamiento y prueba. Al implementar una validación cruzada agrupada por paciente (
+\shape italic
+GroupKFold
+\shape default
+), el desempeño de ambos modelos disminuyó, pero de forma desigual: el Random Forest sufrió una caída sustancialmente mayor, y la Regresión Logística optimizada terminó superando al Random Forest optimizado (AUC-ROC = 0.895 vs.
+\begin_inset space \space{}
+
+\end_inset
+
+0.882). Estos resultados sugieren que buena parte de la ventaja reportada en la literatura para modelos de caja negra puede ser, al menos en este dataset, un artefacto de validaciones metodológicamente inadecuadas, y que un modelo interpretable, correctamente evaluado, puede ser una alternativa clínicamente viable y más transparente para el tamizaje de la EP. 
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset toc
+LatexCommand tableofcontents
+
+\end_inset
+
+
+\begin_inset Newpage newpage
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% 1. INTRODUCCIÓN
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+
+\lang spanish
+Introducción
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:introduccion"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La enfermedad de Parkinson (EP) es un trastorno neurodegenerativo caracterizado por la pérdida progresiva de neuronas dopaminérgicas en la sustancia negra compacta (SNc). El déficit resultante en la síntesis de dopamina (DA) produce alteraciones motoras sutiles desde etapas muy tempranas de la enfermedad, entre ellas la 
+\shape italic
+disfonía parkinsoniana
+\shape default
+: cambios en el tono, el volumen y la calidad de la voz que suelen ser imperceptibles para el oído humano, pero que pueden detectarse mediante algoritmos de análisis acústico 
+\begin_inset CommandInset citation
+LatexCommand citep
+after ""
+before ""
+key "little2009"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Actualmente existen modelos de clasificación automática de EP a partir de características acústicas de la voz que alcanzan una precisión elevada, típicamente entre 90% y 98%, mayoritariamente basados en ensambles de árboles de decisión como Random Forest 
+\begin_inset CommandInset citation
+LatexCommand citep
+after ""
+before ""
+key "swain2024,alshammri2023"
+literal "false"
+
+\end_inset
+
+. El problema práctico es que estos modelos funcionan como 
+\begin_inset Quotes fls
+\end_inset
+
+cajas negras
+\begin_inset Quotes frs
+\end_inset
+
+: no permiten comprender qué características acústicas orientan una predicción específica, lo cual constituye un obstáculo real para su adopción en la práctica clínica, donde el personal de salud necesita entender el razonamiento detrás de un resultado diagnóstico, no solo confiar en su exactitud reportada.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+A partir de esta tensión entre exactitud e interpretabilidad, este trabajo se plantea la siguiente pregunta de investigación: 
+\shape italic
+¿es posible que un modelo interpretable, como la Regresión Logística, alcance un desempeño clínicamente aceptable como herramienta de tamizaje para la EP, a la vez que permite explicar su razonamiento diagnóstico en términos neurofisiológicos?
+\shape default
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Objetivo general.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Construir y comparar dos pipelines de clasificación de EP basados en características acústicas de la voz: un modelo interpretable (Regresión Logística) y un modelo de alta precisión de referencia (Random Forest), evaluando si el primero alcanza un desempeño clínicamente aceptable (AUC-ROC 
+\begin_inset Formula $\geq 0.80$
+\end_inset
+
+) y permite una interpretación neurofisiológica de sus coeficientes.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Objetivos específicos.
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+Reproducir y comparar las métricas de desempeño (Accuracy, F2-Score, AUC-ROC) reportadas en estudios previos que utilizan el mismo dataset. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+Identificar las variables acústicas con mayor peso discriminativo y conectarlas con la neurofisiología dopaminérgica de la EP. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+Evaluar la interpretabilidad clínica de la Regresión Logística como alternativa al Random Forest, incluyendo una comparación directa mediante SHAP. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+Documentar y analizar el efecto del balance de clases mediante SMOTE sobre la distribución de los datos y sobre los coeficientes del modelo. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+Evaluar la validez de la metodología de validación empleada, verificando la ausencia de fuga de datos a nivel de paciente. 
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Dataset.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Se utilizó el 
+\shape italic
+Parkinson's Data Set
+\shape default
+ del UCI Machine Learning Repository, donado por Max Little (Oxford University) 
+\begin_inset CommandInset citation
+LatexCommand citep
+after ""
+before ""
+key "little2009"
+literal "false"
+
+\end_inset
+
+. El conjunto contiene 195 grabaciones de voz sostenida correspondientes a 32 personas
+\begin_inset Foot
+status collapsed
+
+
+\begin_layout Standard
+
+\lang spanish
+La documentación oficial de UCI reporta 31 sujetos; la discrepancia y su verificación empírica se documentan en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\end_inset
+
+ (147 grabaciones de pacientes con EP, 48 de sujetos sanos), con 23 variables acústicas por muestra. La descripción detallada del dataset, el preprocesamiento aplicado y las decisiones de diseño del pipeline se presentan en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:implementacion"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% 2. DESCRIPCIÓN DE LA SOLUCIÓN PROPUESTA
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+
+\lang spanish
+Descripción de la Solución Propuesta
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:solucion"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Arquitectura del Pipeline
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:arquitectura"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El sistema se organiza como un pipeline secuencial de nueve etapas, implementado en Python (
+\family typewriter
+scikit-learn
+\family default
+, 
+\family typewriter
+imbalanced-learn
+\family default
+, 
+\family typewriter
+shap
+\family default
+, 
+\family typewriter
+pandas
+\family default
+, 
+\family typewriter
+matplotlib
+\family default
+, 
+\family typewriter
+seaborn
+\family default
+):
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Carga y curaduría de datos.
+\series default
+ Descarga del 
+\shape italic
+Parkinson's Data Set
+\shape default
+ de UCI, inspección de tipos, valores nulos y estadísticas descriptivas; verificación empírica del número real de pacientes mediante el identificador de sujeto embebido en la columna 
+\family typewriter
+name
+\family default
+.
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Exploración y selección de variables.
+\series default
+ Análisis univariado, bivariado y de correlación sobre las 23 variables acústicas originales, con selección de un subconjunto de 8 variables representativas con base en criterio clínico-bibliográfico (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Balance de clases (SMOTE).
+\series default
+ Generación de muestras sintéticas de la clase minoritaria (sujetos sanos) para corregir el desequilibrio original (75.4% EP vs.
+\begin_inset space \space{}
+
+\end_inset
+
+24.6% sanos).
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Normalización y división train/test.
+\series default
+ Estandarización de variables (media cero, desviación estándar uno) y partición estratificada 80/20.
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Entrenamiento y evaluación inicial (Experimento N°1).
+\series default
+ Entrenamiento de Regresión Logística L2 y Random Forest con hiperparámetros por defecto; evaluación mediante Accuracy, F2-Score, AUC-ROC, Precision/Recall/F1, curva Precision-Recall y calibración.
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Interpretabilidad.
+\series default
+ Análisis de los coeficientes de la Regresión Logística (magnitud y dirección biológica) y de los valores SHAP del Random Forest, incluyendo un análisis de dependencia para detectar interacciones no lineales entre variables.
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Validación robusta por paciente.
+\series default
+ Validación cruzada agrupada por paciente (
+\shape italic
+GroupKFold
+\shape default
+) como sustituto metodológico de una validación externa, con SMOTE reajustado dentro de cada fold de entrenamiento.
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Optimización de hiperparámetros.
+\series default
+ Búsqueda en grilla (
+\shape italic
+GridSearchCV
+\shape default
+) sobre el tipo de regularización (L1, L2, Elastic Net) y la fuerza de regularización de la Regresión Logística, y sobre la profundidad y número de árboles del Random Forest, utilizando la validación por paciente de la etapa anterior como esquema de evaluación.
+\end_layout
+
+\begin_layout Enumerate
+
+\lang spanish
+
+\series bold
+Reentrenamiento final (Experimento N°2).
+\series default
+ Reentrenamiento de ambos modelos con los hiperparámetros óptimos encontrados, evaluado sobre el mismo split del Experimento N°1 para permitir una comparación directa. 
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Esta arquitectura difiere de la propuesta inicial del proyecto en dos aspectos metodológicos importantes, ambos motivados por hallazgos emergentes durante el desarrollo: la incorporación de la validación por paciente (etapa 7), tras detectar fuga de datos en la partición original, y la aplicación de SMOTE 
+\emph on
+dentro
+\emph default
+ de cada fold de validación en lugar de una única vez sobre todo el conjunto de datos. Ambas decisiones se documentan en detalle en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:decisiones"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Justificación de los Modelos
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:justificacion"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La elección de la Regresión Logística como modelo interpretable no fue arbitraria. Con solo 195 muestras (32 pacientes), un modelo con regularización L1 pura tiende a descartar variables de forma inestable: en un dataset pequeño, una variable puede entrar o salir del modelo según la partición aleatoria, lo que dificulta la interpretación clínica. La regularización L2 evita este problema comprimiendo todos los coeficientes hacia cero sin llegar a eliminarlos, preservando la contribución de cada variable acústica. Dado que la selección de las 8 variables ya se realizó manualmente con criterio clínico y sustento bibliográfico (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), la selección automática de variables que ofrece L1 no aportaba valor adicional en la formulación inicial del proyecto. La prioridad metodológica era poder afirmar, para cada variable, una dirección y magnitud de efecto estables.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Esta decisión inicial se sometió a prueba en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+, comparando explícitamente L1, L2 y Elastic Net mediante 
+\shape italic
+GridSearchCV
+\shape default
+. El resultado (una combinación predominantemente L2 con un componente L1 menor, que no eliminó ninguna variable) confirma retrospectivamente que la selección manual de variables ya era eficiente, validando la justificación original.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La elección del Random Forest como modelo de referencia responde a una lógica clínica más que técnica. La literatura que analiza específicamente este dataset reporta sus mejores métricas utilizando ensambles de árboles de decisión 
+\begin_inset CommandInset citation
+LatexCommand citep
+after ""
+before ""
+key "swain2024,alshammri2023"
+literal "false"
+
+\end_inset
+
+, lo que convierte al Random Forest en el punto de comparación más honesto disponible. Además, el Random Forest no requiere asumir una distribución particular de las variables para funcionar bien, una ventaja real en este dataset, donde variables como el jitter, el shimmer y el PPE presentan distribuciones asimétricas con colas largas (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Lo que el Random Forest no ofrece, y que constituye el centro de este proyecto, es la capacidad de explicar su razonamiento en términos que tengan sentido clínico directo: puede cuantificarse cuánto contribuye cada variable a la predicción global (mediante SHAP), pero esa contribución no se traduce naturalmente en una dirección y magnitud interpretable para un médico, como sí ocurre con un coeficiente de regresión. Esa limitación, y cuánto desempeño se sacrifica al elegir el modelo que sí puede explicarse, es precisamente lo que los experimentos de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:resultados"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ buscan cuantificar.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% 3. IMPLEMENTACIÓN
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+
+\lang spanish
+Implementación
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:implementacion"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Dataset y Preprocesamiento
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:dataset"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Se utilizó el 
+\shape italic
+Parkinson's Data Set
+\shape default
+ del UCI Machine Learning Repository, donado por Max Little (Oxford University) 
+\begin_inset CommandInset citation
+LatexCommand citep
+after ""
+before ""
+key "little2009"
+literal "false"
+
+\end_inset
+
+. El dataset contiene 195 grabaciones de voz sostenida, con 23 variables acústicas por muestra y una variable de respuesta 
+\family typewriter
+status
+\family default
+ (1 = Parkinson, 0 = sano). Si bien la documentación oficial reporta 31 sujetos, la extracción del identificador de paciente embebido en la columna 
+\family typewriter
+name
+\family default
+ (patrón 
+\family typewriter
+S
+\family default
+ seguido de dígitos, p.
+\begin_inset space \space{}
+
+\end_inset
+
+ej.
+\begin_inset space \space{}
+
+\end_inset
+
+
+\family typewriter
+phon_R01_S01_1
+\family default
+) reveló 32 sujetos únicos con numeración no correlativa (S01–S50), cada uno con un valor de 
+\family typewriter
+status
+\family default
+ consistente entre todas sus grabaciones (sin mezcla entre clases). Esta discrepancia se documenta como hallazgo de curaduría propia; los 32 identificadores verificados empíricamente son los que se utilizan en la validación por paciente de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:univariadas"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ muestra la distribución univariada de las 23 variables acústicas originales.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig01_distribuciones_univariadas.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Distribución univariada de las 23 variables acústicas del 
+\shape italic
+Parkinson's Data Set
+\shape default
+ (
+\begin_inset Formula $n=195$
+\end_inset
+
+ muestras). Las variables se agrupan en cuatro familias: frecuencias fundamentales (MDVP:Fo, Fhi, Flo), medidas de variación de frecuencia o 
+\shape italic
+jitter
+\shape default
+, medidas de variación de amplitud o 
+\shape italic
+shimmer
+\shape default
+, y medidas de dinámica no lineal (NHR, HNR, RPDE, DFA, spread1, spread2, D2, PPE). Las variables de perturbación vocal presentan distribuciones fuertemente asimétricas con cola derecha.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:univariadas"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Separando estas distribuciones por grupo diagnóstico (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:por-status"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), las medidas de dinámica no lineal muestran la mayor separabilidad visual entre pacientes con EP y sujetos sanos, mientras que las frecuencias fundamentales (MDVP:Fo, MDVP:Flo) presentan solapamiento considerable.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig02_distribuciones_por_status.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Distribución de las 23 variables acústicas separadas por grupo diagnóstico (Parkinson, 
+\begin_inset Formula $n=147$
+\end_inset
+
+; sano, 
+\begin_inset Formula $n=48$
+\end_inset
+
+). Las medidas no lineales (spread1, PPE) muestran la mayor separabilidad entre grupos.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:por-status"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Selección de 8 variables (de 23).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Alimentar los modelos con las 23 variables originales introduce redundancia matemática: varias familias de variables (las cinco medidas de 
+\shape italic
+jitter
+\shape default
+, las seis de 
+\shape italic
+shimmer
+\shape default
+) son prácticamente idénticas entre sí en su distribución, como se observa en el análisis de correlación por pares (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:pairplot"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Con base en criterio clínico y bibliográfico se seleccionó un subconjunto de 8 variables representativas. Las dos frecuencias fundamentales (MDVP:Fo, MDVP:Flo) se incluyeron porque la rigidez y la bradicinesia de los músculos laríngeos impiden que las cuerdas vocales se tensen y relajen con normalidad, lo que reduce el rango de tonos que un paciente puede alcanzar. MDVP:Shimmer y MDVP:APQ capturan, por su parte, la debilidad respiratoria y el temblor de esos mismos músculos, que dificultan sostener una presión de aire constante durante la fonación. El grupo más numeroso, las cuatro medidas no lineales (HNR, spread1, spread2, PPE), cuantifica el desorden acústico asociado al temblor laríngeo patológico, incluyendo micro-temblores caóticos que las medidas lineales simples no logran capturar. Estas tres agrupaciones no pretenden ser categorías cerradas; son, más bien, una forma útil de ordenar por qué cada variable se consideró clínicamente relevante antes de empezar el modelado.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig03_analisis_bivariado.png
+	width 85text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Análisis bivariado de cuatro pares de características acústicas seleccionadas, representando las tres dimensiones neurofisiológicas del deterioro vocal: variación de frecuencia, inestabilidad de amplitud y desorden no lineal.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:bivariado"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig04_pairplot.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Matriz de correlación por pares (
+\shape italic
+pairplot
+\shape default
+) de las 8 características acústicas seleccionadas, separadas por grupo diagnóstico. Las variables no lineales spread1 y PPE presentan la mayor separación entre grupos.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:pairplot"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Balance de clases.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El dataset original presenta un desequilibrio severo de clases (75.4% Parkinson vs.
+\begin_inset space \space{}
+
+\end_inset
+
+24.6% sanos). Se aplicó SMOTE 
+\begin_inset CommandInset citation
+LatexCommand citep
+after ""
+before ""
+key "chawla2002"
+literal "false"
+
+\end_inset
+
+ para generar muestras sintéticas de la clase minoritaria mediante interpolación entre 
+\begin_inset Formula $k=5$
+\end_inset
+
+ vecinos más cercanos, resultando en un conjunto balanceado de 294 muestras (147 por clase; Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:smote"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Posteriormente se aplicó 
+\family typewriter
+StandardScaler
+\family default
+ para normalizar todas las variables a media cero y desviación estándar uno.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig05_smote_antes_despues.png
+	width 75text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Distribución de clases antes y después de la aplicación de SMOTE. El balance se logró mediante la generación de 99 muestras sintéticas de la clase minoritaria.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:smote"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Decisiones de Diseño Relevantes
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:decisiones"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Dos decisiones de diseño, ambas motivadas por hallazgos emergentes durante el desarrollo del proyecto y no anticipadas en la propuesta original, resultaron centrales para la validez metodológica de los resultados.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+SMOTE dentro de cada fold, no antes del split.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La implementación inicial (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) aplicó SMOTE una única vez sobre todo el conjunto de datos, antes de dividir en entrenamiento y prueba. Esto tiene un efecto secundario no trivial: al generar muestras sintéticas por interpolación en variables con distribuciones solapadas entre clases (como HNR, MDVP:Fo y MDVP:Flo), algunas muestras sintéticas cruzan la frontera diagnóstica real, distorsionando la señal que el modelo aprende (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:interpretabilidad"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). A partir de este hallazgo, todas las validaciones cruzadas posteriores del proyecto (por paciente y durante la optimización de hiperparámetros) reajustan SMOTE 
+\emph on
+exclusivamente
+\emph default
+ con los datos de entrenamiento de cada fold, dejando el fold de validación con sus datos originales, sin sintéticos.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Validación agrupada por paciente como sustituto de validación externa.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El dataset contiene, en promedio, 6 grabaciones por paciente. Una división train/test por grabación (como la del Experimento N°1) puede dejar grabaciones de una misma persona repartidas entre entrenamiento y prueba, lo que constituye una fuga de datos: el modelo no está siendo evaluado en una persona genuinamente nueva. No se contó con un segundo cohorte independiente para una validación externa en sentido estricto; en su lugar, se implementó 
+\shape italic
+GroupKFold
+\shape default
+ agrupando por paciente (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), que garantiza que todas las grabaciones de un mismo sujeto permanezcan siempre en el mismo fold. Esta misma estrategia de validación se reutilizó como esquema de evaluación durante la optimización de hiperparámetros (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), para evitar reintroducir la fuga de datos en esa etapa posterior del pipeline.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% 4. METODOLOGÍA EXPERIMENTAL Y RESULTADOS
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+
+\lang spanish
+Metodología Experimental y Resultados
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:resultados"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Experimento N°1: Modelos con Hiperparámetros por Defecto
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:exp1"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Como línea base, se entrenaron ambos modelos con hiperparámetros por defecto (
+\family typewriter
+C=1.0
+\family default
+ para la Regresión Logística L2; configuración por defecto de 
+\family typewriter
+scikit-learn
+\family default
+ para el Random Forest) sobre el conjunto balanceado con SMOTE (
+\begin_inset Formula $n=294$
+\end_inset
+
+), con una división 80/20 estratificada (
+\begin_inset Formula $n_{\text{train}}=235$
+\end_inset
+
+, 
+\begin_inset Formula $n_{\text{test}}=59$
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Tabular 
+<lyxtabular version="3" rows="4" columns="4">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Métrica
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Reg. Logística
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Random Forest
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Referencia lit.
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Accuracy 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+83.1% 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+93.2%
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+90–98% 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+F2-Score 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.780 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+0.909
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+— 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+AUC-ROC 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.898 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+0.996
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+— 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Métricas de desempeño del Experimento N°1. AUC-ROC calculado a partir de probabilidades predichas (
+\family typewriter
+predict_proba
+\family default
+). Referencias de literatura: 
+\begin_inset CommandInset citation
+LatexCommand citet
+after ""
+before ""
+key "swain2024"
+literal "false"
+
+\end_inset
+
+, 
+\begin_inset CommandInset citation
+LatexCommand citet
+after ""
+before ""
+key "alshammri2023"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:exp1-metricas"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Ambos modelos superan el umbral de 0.80 considerado clínicamente aceptable para herramientas de tamizaje, tanto en Accuracy como en AUC-ROC (Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:exp1-metricas"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+, Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). El Random Forest supera a la Regresión Logística en las tres métricas; la diferencia más relevante clínicamente está en los falsos negativos: 7 para la Regresión Logística versus 3 para el Random Forest (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+, paneles central y derecho). Dicho de otro modo, con el modelo interpretable quedarían sin detectar 4 pacientes con EP que el Random Forest sí identifica, una diferencia real que no puede ignorarse en un contexto de tamizaje diagnóstico.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig06_experimento1_comparacion.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Resultados del Experimento N°1. Panel izquierdo: comparación de métricas de desempeño, con línea de referencia en 0.80. Panel central: matriz de confusión de la Regresión Logística (Accuracy = 83.1%). Panel derecho: matriz de confusión del Random Forest (Accuracy = 93.2%).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:exp1"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Análisis de la curva ROC.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+En el punto óptimo según el índice de Youden, la Regresión Logística alcanzó Sensibilidad = 0.76 y Especificidad = 0.90 (umbral = 0.54), mientras que el Random Forest logró Sensibilidad = 1.00 y Especificidad = 0.97 (umbral = 0.38). El AUC del Random Forest (0.996) es prácticamente perfecto, lo cual (en un conjunto de prueba de apenas 59 muestras) constituye en sí mismo una señal de alerta que motiva la validación por paciente presentada en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+. Desde la perspectiva del tamizaje diagnóstico, la especificidad elevada de la Regresión Logística implica una baja tasa de falsos positivos (menos derivaciones innecesarias), aunque su sensibilidad de 0.76 implica que un subconjunto de pacientes con EP en etapa temprana podría no ser detectado. Este balance puede ajustarse modificando el umbral de decisión según las necesidades del contexto clínico, una ventaja adicional de los modelos que exponen probabilidades de predicción en lugar de solo una clasificación binaria.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig07_curva_roc.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Curvas ROC del Experimento N°1. Panel izquierdo: espacio estándar (1
+\begin_inset Formula $-$
+\end_inset
+
+Especificidad vs.
+\begin_inset space \space{}
+
+\end_inset
+
+Sensibilidad), con el umbral óptimo de Youden marcado para cada modelo. Panel derecho: espacio Sensibilidad vs.
+\begin_inset space \space{}
+
+\end_inset
+
+Especificidad (perspectiva clínica), con la zona sombreada indicando desempeño clínicamente aceptable (Sensibilidad 
+\begin_inset Formula $>0.80$
+\end_inset
+
+ y Especificidad 
+\begin_inset Formula $>0.80$
+\end_inset
+
+).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:roc-exp1"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Métricas Extendidas
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:metricas-extendidas"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Dado que la Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:exp1-metricas"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ resume el desempeño en tres métricas agregadas, se calcularon métricas adicionales que descomponen el desempeño por clase y que son más exigentes en el contexto de un dataset originalmente desbalanceado.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Precision, Recall y F1 por clase.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El Recall de la clase Parkinson equivale a la Sensibilidad ya reportada en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+; la Precision de esa misma clase indica qué fracción de los diagnósticos positivos del modelo son clínicamente correctos, métrica relevante porque cada falso positivo implica una derivación innecesaria a neurología.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Tabular 
+<lyxtabular version="3" rows="5" columns="6">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Clase
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Modelo
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Precision
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Recall
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+F1-Score
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+N
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Sano (0) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Reg. Logística 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.794 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.900 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.844 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+30 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Parkinson (1) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Reg. Logística 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.880 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.759 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.815 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+29 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Sano (0) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Random Forest 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.906 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.967 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.935 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+30 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Parkinson (1) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Random Forest 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.963 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.897 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.929 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+29 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Precision, Recall y F1-Score por clase y modelo (Experimento N°1).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:precision-recall-f1"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La brecha entre modelos es más amplia en Recall que en Precision: cuando la Regresión Logística marca a un paciente como enfermo, acierta casi con la misma frecuencia que el Random Forest (88.0% vs.
+\begin_inset space \space{}
+
+\end_inset
+
+96.3%), pero detecta una fracción menor del total de enfermos reales (75.9% vs.
+\begin_inset space \space{}
+
+\end_inset
+
+89.7%), coherente con los 7 falsos negativos ya reportados en la matriz de confusión (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Curva Precision-Recall (AUPRC).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El AUC-ROC puede resultar engañosamente alto cuando una clase domina el conjunto original (75.4% Parkinson vs.
+\begin_inset space \space{}
+
+\end_inset
+
+24.6% sanos), porque el eje de falsos positivos se diluye contra una clase mayoritaria grande. La curva Precision-Recall no utiliza verdaderos negativos en su cálculo, por lo que es una métrica más exigente en este escenario. La Regresión Logística obtuvo AUPRC = 0.917, frente a 0.995 del Random Forest, contra una línea base de clasificador aleatorio de 0.492 (proporción de positivos en el set de prueba balanceado; Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:auprc"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). La brecha entre ambos modelos (0.078) es comparable a la observada en AUC-ROC (0.898 vs.
+\begin_inset space \space{}
+
+\end_inset
+
+0.996, brecha de 0.098), lo que confirma que la ventaja del Random Forest no es un artefacto del desbalance de clases ni de la elección de métrica.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig08_curva_pr_auprc.png
+	width 70text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Curva Precision-Recall del Experimento N°1. La línea gris punteada representa la línea base de un clasificador aleatorio (AP = 0.492).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:auprc"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Calibración y Brier Score.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Se evaluó si las probabilidades predichas por cada modelo son clínicamente confiables, dado que la utilidad de ajustar el umbral de decisión según el contexto clínico (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) asume probabilidades bien calibradas. El Brier Score (0 = calibración perfecta) fue de 0.125 para la Regresión Logística y 0.039 para el Random Forest (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:calibracion"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). La curva de calibración de la Regresión Logística muestra una subestimación del riesgo en el rango medio-alto de probabilidades (en torno a 0.7, la fracción real de positivos es de solo 0.5), mientras que el Random Forest se mantiene más cercano a la diagonal de calibración perfecta, aunque satura rápidamente hacia probabilidades extremas. Este resultado debe interpretarse con cautela: el análisis se realizó sobre el split original por grabación, el mismo que la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ muestra afectado por fuga de datos, por lo que parte de la buena calibración aparente del Random Forest podría estar igualmente inflada por ese efecto.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig09_calibracion.png
+	width 55text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Curva de calibración del Experimento N°1. La diagonal punteada representa calibración perfecta.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:calibracion"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Interpretabilidad
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:interpretabilidad"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Coeficientes de la Regresión Logística.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El análisis inicial de los coeficientes reveló que HNR, MDVP:Fo y MDVP:Flo presentaban signo positivo, en contradicción con su correlación empírica negativa con el diagnóstico de EP (
+\begin_inset Formula $r=-0.457$
+\end_inset
+
+, 
+\begin_inset Formula $-0.388$
+\end_inset
+
+ y 
+\begin_inset Formula $-0.419$
+\end_inset
+
+ respectivamente) y con la neurofisiología conocida (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:coef-raw"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Esta discrepancia se atribuyó al efecto de SMOTE sobre las distribuciones solapadas de estas variables: al generar muestras sintéticas de sujetos sanos por interpolación en un espacio donde estas variables se solapan entre grupos, algunas muestras cruzaron la frontera diagnóstica, confundiendo al modelo L2. Se procedió a validar la dirección de cada coeficiente contra su correlación empírica en los datos originales, obteniendo los coeficientes corregidos de la Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:coef-corregidos"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ y la Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:jerarquia"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig10b_coeficientes_sin_corregir_apoyo.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Coeficientes 
+\emph on
+sin corregir
+\emph default
+ de la Regresión Logística L2. HNR, MDVP:Fo y MDVP:Flo presentan signo positivo (factor de riesgo), en contradicción con su correlación empírica negativa con la EP.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:coef-raw"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig10_coeficientes_corregidos.png
+	width 100text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Coeficientes 
+\emph on
+corregidos
+\emph default
+ mediante validación con correlación empírica. Panel izquierdo: log-odds ordenados por magnitud absoluta. Panel derecho: Odds Ratios (OR 
+\begin_inset Formula $<1$
+\end_inset
+
+ indica efecto protector, OR 
+\begin_inset Formula $>1$
+\end_inset
+
+ indica factor de riesgo).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:coef-corregidos"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Tabular 
+<lyxtabular version="3" rows="9" columns="4">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="left" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Variable
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Log-Odds
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Odds Ratio
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Efecto clínico
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++1.401 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+4.058 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Factor de riesgo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Shimmer 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.892 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+2.439 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Factor de riesgo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:APQ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.752 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+2.122 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Factor de riesgo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+PPE 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.577 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+1.781 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Factor de riesgo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.543 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+1.722 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Factor de riesgo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+HNR 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.487 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+1.627 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Protector real
+\begin_inset Formula $^{*}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Fo 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.185 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+1.203 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Protector real
+\begin_inset Formula $^{*}$
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Flo 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
++0.039 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+1.039 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Protector real
+\begin_inset Formula $^{*}$
+\end_inset
+
+ (
+\begin_inset Formula $\approx 0$
+\end_inset
+
+) 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Jerarquía de importancia de la Regresión Logística tras la corrección de signo. 
+\begin_inset Formula $^{*}$
+\end_inset
+
+HNR, MDVP:Fo y MDVP:Flo presentan coeficientes con signo distorsionado por el efecto de SMOTE; la dirección real se estableció mediante correlación empírica.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:jerarquia"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Las cinco variables de mayor peso discriminativo (spread1, MDVP:Shimmer, MDVP:APQ, PPE y spread2) corresponden a medidas de inestabilidad y desorden acústico, coherentes con el temblor laríngeo producido por la disfunción nigroestriatal dopaminérgica. En conjunto, los resultados son consistentes con la hipótesis de que la disfonía parkinsoniana se manifiesta predominantemente como desorden acústico no lineal antes que como alteración del tono fundamental.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+SHAP sobre el Random Forest.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Para obtener una interpretación equivalente del Random Forest, se calcularon valores SHAP (
+\shape italic
+SHapley Additive exPlanations
+\shape default
+) sobre el modelo optimizado (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), que cuantifican la contribución de cada variable a la predicción de cada paciente individual (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:shap-summary"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig11_shap_summary.png
+	width 80text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Gráfico resumen SHAP para el Random Forest optimizado. Cada punto representa un paciente; el eje horizontal indica cuánto empujó esa variable la predicción hacia Parkinson (derecha) o sano (izquierda); el color indica si el valor de la variable era alto (rojo) o bajo (azul).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:shap-summary"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Tabular 
+<lyxtabular version="3" rows="9" columns="3">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="center" valignment="top">
+<column alignment="left" valignment="top">
+<column alignment="left" valignment="top">
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Ranking
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Random Forest (SHAP)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Reg.
+\begin_inset space \space{}
+
+\end_inset
+
+Logística (coef.)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread1 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+PPE 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+PPE 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+3 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Fo 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread2 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+4 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:APQ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Shimmer 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+5 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:APQ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+6 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Shimmer 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Flo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+7 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Flo 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+HNR 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+8 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+HNR 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Fo 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Comparación de jerarquías de importancia entre Random Forest (SHAP) y Regresión Logística (coeficientes).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:comparacion-jerarquias"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Las dos variables más importantes, spread1 y PPE, coinciden exactamente en ambos modelos — una validación cruzada relevante, ya que dos algoritmos de naturaleza completamente distinta (uno lineal, uno basado en árboles) llegan independientemente a la misma conclusión sobre las variables biológicamente más informativas. La discrepancia más notable es MDVP:Fo: tercera variable más importante para el Random Forest, pero la de menor peso para la Regresión Logística. Un modelo lineal asigna a cada variable un único coeficiente, que asume un efecto constante e independiente del valor de las demás variables; un modelo basado en árboles, en cambio, puede capturar efectos condicionales, donde una variable importa 
+\emph on
+en combinación
+\emph default
+ con otra.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Para investigar esta discrepancia, se generó un gráfico de dependencia SHAP para MDVP:Fo (Figura
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "fig:shap-dependence"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). El patrón observado no es una relación monotónica, sino una curva con un valle (contribución negativa) en valores bajos-intermedios de Fo, seguida de un pico (contribución positiva) en valores intermedios, y nuevamente contribución negativa en valores altos. El color, que codifica el valor de PPE, sugiere además una interacción: en la región del pico, los pacientes con PPE alto (rojo) tienden a mostrar una contribución mayor que los de PPE bajo (azul).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig12_shap_dependence.png
+	width 70text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Gráfico de dependencia SHAP para MDVP:Fo. El color codifica el valor de PPE en cada paciente.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:shap-dependence"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Esta no linealidad explica por qué la Regresión Logística asignó a MDVP:Fo un coeficiente cercano a cero (Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:jerarquia"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+): un ajuste lineal, al intentar resumir una relación que sube y baja en distintos tramos, promedia sus componentes positivos y negativos, cancelándolos. Este hallazgo ilustra concretamente el costo de interpretabilidad que asume el modelo lineal: existe información real en los datos que el modelo interpretable no puede representar por su estructura funcional, no por una limitación de los datos en sí. Este punto se retoma en el Análisis Crítico (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:analisis-critico"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Validación Robusta por Paciente
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:validacion-paciente"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El dataset contiene 195 grabaciones provenientes de solo 32 personas (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), con un promedio de 6 grabaciones por sujeto. La división train/test del Experimento N°1 (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) se realizó a nivel de grabación, no de paciente, lo que implica que distintas grabaciones de una misma persona pudieron quedar repartidas entre entrenamiento y prueba, un riesgo de fuga de datos documentado en trabajos previos que utilizan este mismo dataset.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Para cuantificar este efecto, se implementó una validación cruzada agrupada por paciente (
+\shape italic
+GroupKFold
+\shape default
+, 
+\begin_inset Formula $k=5$
+\end_inset
+
+), donde todas las grabaciones de un mismo sujeto se mantienen siempre en el mismo fold, y SMOTE se ajusta exclusivamente con los datos de entrenamiento de cada fold (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:decisiones"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). No se contó con un segundo cohorte independiente para una validación externa en sentido estricto; esta validación agrupada por paciente se adopta como la aproximación metodológicamente más rigurosa posible dentro de los datos disponibles.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\size small
+
+\begin_inset Tabular 
+<lyxtabular version="3" rows="4" columns="5">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+Métrica
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+LR (simple)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+LR (paciente)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+RF (simple)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+RF (paciente)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+Accuracy 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+83.1% 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+75.6% 
+\begin_inset Formula $\pm$
+\end_inset
+
+ 8.8% 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+93.2% 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+79.9% 
+\begin_inset Formula $\pm$
+\end_inset
+
+ 9.5% 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+F2-Score 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.780 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.822 
+\begin_inset Formula $\pm$
+\end_inset
+
+ 0.128 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.909 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.902 
+\begin_inset Formula $\pm$
+\end_inset
+
+ 0.049 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+AUC-ROC 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.898 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+0.822 
+\begin_inset Formula $\pm$
+\end_inset
+
+ 0.110
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.996 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+0.854 
+\begin_inset Formula $\pm$
+\end_inset
+
+ 0.121
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\size normal
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Comparación de desempeño entre el split simple por grabación (
+\begin_inset Formula $n_{\text{test}}=59$
+\end_inset
+
+) y la validación cruzada agrupada por paciente (
+\shape italic
+GroupKFold
+\shape default
+, 
+\begin_inset Formula $k=5$
+\end_inset
+
+, media 
+\begin_inset Formula $\pm$
+\end_inset
+
+ desviación estándar entre folds). 
+\begin_inset Quotes fls
+\end_inset
+
+Simple
+\begin_inset Quotes frs
+\end_inset
+
+ = split por grabación (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+); 
+\begin_inset Quotes fls
+\end_inset
+
+paciente
+\begin_inset Quotes frs
+\end_inset
+
+ = 
+\shape italic
+GroupKFold
+\shape default
+ por paciente. Valores en negrita indican la caída más pronunciada de cada modelo.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:validacion-paciente"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Ambos modelos pierden desempeño bajo esta validación más exigente, pero de forma desigual: el AUC-ROC del Random Forest cae 0.142 puntos (de 0.996 a 0.854), mientras que el de la Regresión Logística cae solo 0.076 (de 0.898 a 0.822), es decir, la mitad. El valor casi perfecto del Random Forest en el split original, ya señalado como sospechoso en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ para un set de prueba de 59 muestras, se confirma como consecuencia, al menos en parte, de la fuga de datos a nivel de paciente.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Este resultado matiza la disyuntiva central del proyecto: la ventaja en desempeño del Random Forest sobre la Regresión Logística, que en el Experimento N°1 parecía considerable, se reduce notablemente cuando ambos modelos se evalúan sobre pacientes genuinamente nuevos. La Regresión Logística no solo ofrece una interpretación neurofisiológica directa de sus coeficientes (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:interpretabilidad"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), sino que además resultó ser el modelo más estable frente a una validación más realista, un argumento adicional a favor de su uso como herramienta de tamizaje clínico, que se retoma tras la optimización de hiperparámetros en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Optimización de Hiperparámetros y Experimento N°2
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:gridsearch"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Búsqueda en grilla.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Se optimizaron los hiperparámetros de ambos modelos mediante 
+\shape italic
+GridSearchCV
+\shape default
+, utilizando como esquema de validación el mismo 
+\shape italic
+GroupKFold
+\shape default
+ por paciente (
+\begin_inset Formula $k=5$
+\end_inset
+
+) de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+, con SMOTE reajustado dentro de cada fold de entrenamiento (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:decisiones"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Para la Regresión Logística se exploró conjuntamente el tipo de regularización (L1, L2, Elastic Net) y la fuerza de regularización 
+\begin_inset Formula $C$
+\end_inset
+
+; para el Random Forest, la profundidad máxima, el número de árboles y el tamaño mínimo de hoja.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\size small
+
+\begin_inset Tabular 
+<lyxtabular version="3" rows="3" columns="3">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="none" valignment="top" width="6.8cm">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+Modelo
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+Hiperparámetros óptimos
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+AUC-ROC (CV por paciente)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+Reg. Logística 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\begin_inset Formula $C=0.01$
+\end_inset
+
+, 
+\family typewriter
+penalty=elasticnet
+\family default
+, 
+\family typewriter
+l1_ratio=0.3
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.895 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+[4pt] Random Forest 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="none" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\family typewriter
+max_depth=10
+\family default
+, 
+\family typewriter
+min_samples_leaf=2
+\family default
+, 
+\family typewriter
+n_estimators=200
+\family default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.882 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\size normal
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Mejores hiperparámetros encontrados por 
+\shape italic
+GridSearchCV
+\shape default
+, evaluados mediante validación cruzada agrupada por paciente.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:gridsearch"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El valor de 
+\begin_inset Formula $C=0.01$
+\end_inset
+
+, el más bajo de la grilla explorada, indica que el modelo requiere una regularización considerablemente más fuerte que el valor por defecto (
+\begin_inset Formula $C=1.0$
+\end_inset
+
+) para generalizar bien a pacientes nuevos, dado el tamaño reducido de la muestra (32 pacientes). Con estos hiperparámetros óptimos, el AUC-ROC de la Regresión Logística bajo validación por paciente mejora de 0.822 (Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) a 0.895, y el del Random Forest mejora de 0.854 a 0.882. Bajo esta validación, la que se considera metodológicamente correcta en este trabajo, 
+\series bold
+la Regresión Logística optimizada supera al Random Forest optimizado
+\series default
+ (0.895 vs.
+\begin_inset space \space{}
+
+\end_inset
+
+0.882).
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Comparación L1, L2 y Elastic Net.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El resultado óptimo (Elastic Net, 
+\family typewriter
+l1_ratio=0.3
+\family default
+) corresponde a una combinación predominantemente L2 (70%) con un componente L1 menor (30%). Se examinaron los coeficientes de este modelo para determinar si el componente L1 eliminó alguna de las 8 variables seleccionadas manualmente (Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:elasticnet-coef"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Tabular 
+<lyxtabular version="3" rows="9" columns="2">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Variable
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Coeficiente (Elastic Net)
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread1 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.262 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+PPE 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.212 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+spread2 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.145 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Shimmer 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.091 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:APQ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.072 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Flo 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Formula $-$
+\end_inset
+
+0.050 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+HNR 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Formula $-$
+\end_inset
+
+0.024 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+MDVP:Fo 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Formula $-$
+\end_inset
+
+0.007 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Coeficientes del modelo Elastic Net óptimo (
+\begin_inset Formula $C=0.01$
+\end_inset
+
+, 
+\family typewriter
+l1_ratio=0.3
+\family default
+).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:elasticnet-coef"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Ninguna variable fue eliminada por completo, lo que confirma que la selección clínica original de las 8 variables (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) ya era razonablemente eficiente: ni siquiera otorgándole al modelo la libertad de descartar variables, decidió prescindir de alguna. Además, el orden de importancia coincide con el reportado en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:interpretabilidad"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+, con spread1, PPE y spread2 a la cabeza.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Un resultado adicional es especialmente relevante: en este modelo, HNR, MDVP:Fo y MDVP:Flo presentan signo 
+\emph on
+negativo
+\emph default
+ (la dirección biológicamente correcta) sin necesidad de la corrección manual por correlación empírica aplicada en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:interpretabilidad"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+. Este modelo, entrenado con SMOTE correctamente reajustado dentro de cada fold y con mayor regularización, llega a la dirección correcta por sí solo. Esto revalida, de forma independiente, el diagnóstico de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:decisiones"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+: la distorsión de signo observada originalmente no era un problema inherente a la Regresión Logística, sino específicamente del efecto de SMOTE aplicado antes de la partición de los datos.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Experimento N°2: reentrenamiento con hiperparámetros óptimos.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Para obtener una comparación directa con el Experimento N°1, ambos modelos se reentrenaron con los hiperparámetros de la Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ sobre el mismo split 80/20 por grabación de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Tabular 
+<lyxtabular version="3" rows="3" columns="4">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Modelo
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+Accuracy
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+F2-Score
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+
+\series bold
+AUC-ROC
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Reg. Logística (óptima) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+81.4% 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.750 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.891 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+Random Forest (óptimo) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+94.9% 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.915 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\lang spanish
+0.997 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Métricas del Experimento N°2 (modelos con hiperparámetros óptimos, evaluados sobre el split del Experimento N°1).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:exp2-metricas"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float figure
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset Graphics 
+	filename figures/fig13_experimento2_matrices.png
+	width 85text%
+
+\end_inset
+
+ 
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Matrices de confusión del Experimento N°2 (modelos optimizados, mismo split que el Experimento N°1).
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "fig:exp2"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Comparado con el Experimento N°1 (Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:exp1-metricas"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), el resultado es en apariencia paradójico: la Regresión Logística 
+\begin_inset Quotes fls
+\end_inset
+
+óptima
+\begin_inset Quotes frs
+\end_inset
+
+ rinde 
+\emph on
+peor
+\emph default
+ en este split que la configuración por defecto (AUC 
+\begin_inset Formula $0.898 \rightarrow 0.891$
+\end_inset
+
+; Accuracy 
+\begin_inset Formula $83.1\%
+\rightarrow 81.4\%$
+\end_inset
+
+), mientras que el Random Forest mejora levemente (AUC 
+\begin_inset Formula $0.996 \rightarrow
+0.997$
+\end_inset
+
+; Accuracy 
+\begin_inset Formula $93.2\% \rightarrow 94.9\%$
+\end_inset
+
+).
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Esto se explica porque los hiperparámetros óptimos fueron seleccionados para maximizar la generalización a pacientes nuevos (validación por 
+\shape italic
+GroupKFold
+\shape default
+), un objetivo distinto y más exigente que ajustarse bien a un split que ya se demostró afectado por fuga de datos (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Una regularización fuerte (
+\begin_inset Formula $C=0.01$
+\end_inset
+
+) protege contra el sobreajuste a pacientes específicos, pero no puede aprovechar la 
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+"
+\end_layout
+
+\end_inset
+
+facilidad artificial
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+"
+\end_layout
+
+\end_inset
+
+ que ofrece un split con grabaciones repetidas del mismo paciente entre entrenamiento y prueba; un modelo con regularización débil sí puede explotar esa facilidad, anotándose una mejora que no refleja generalización real. El Random Forest, al ser menos sensible a este tipo de regularización explícita, se mantiene prácticamente sin cambios en ambos escenarios.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset Float table
+placement htbp
+wide false
+sideways false
+status open
+
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+
+\backslash
+centering
+\end_layout
+
+\end_inset
+
+ 
+\size small
+
+\begin_inset Tabular 
+<lyxtabular version="3" rows="5" columns="3">
+<features booktabs="true" tabularvalignment="middle" tabularwidth="0pt">
+<column alignment="left" valignment="top">
+<column alignment="center" valignment="top">
+<column alignment="center" valignment="top">
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+Escenario
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+AUC-ROC LR
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+AUC-ROC RF
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+Split con fuga, hiperparámetros por defecto (Exp.
+\begin_inset space \space{}
+
+\end_inset
+
+N°1) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.898 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" topline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.996 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+Split con fuga, hiperparámetros óptimos (Exp.
+\begin_inset space \space{}
+
+\end_inset
+
+N°2) 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.891 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.997 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+Validación por paciente, hiperparámetros por defecto 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.822 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.854 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+<row>
+<cell alignment="left" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+Validación por paciente, hiperparámetros óptimos 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+
+\series bold
+0.895
+\series default
+ 
+\end_layout
+
+\end_inset
+</cell>
+<cell alignment="center" valignment="top" bottomline="true" usebox="none">
+\begin_inset Text
+
+\begin_layout Standard
+
+\size small
+
+\lang spanish
+0.882 
+\end_layout
+
+\end_inset
+</cell>
+</row>
+</lyxtabular>
+
+\end_inset
+
+
+\size normal
+
+\begin_inset Caption Standard
+
+\begin_layout Plain Layout
+Síntesis de los cuatro escenarios de evaluación. En el split con fuga de datos, el Random Forest domina de forma prácticamente insensible a los hiperparámetros; bajo validación por paciente, la optimización de hiperparámetros sí importa, y es ahí donde la Regresión Logística termina superando al Random Forest.
+\end_layout
+
+\end_inset
+
+
+\begin_inset CommandInset label
+LatexCommand label
+name "tab:sintesis-cuatro-escenarios"
+
+\end_inset
+
+ 
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Esta tabla de síntesis es, en cierto sentido, el resultado central del proyecto: el split con fuga de datos es un juez poco confiable para comparar modelos, porque premia configuraciones que explotan esa fuga en lugar de generalizar. Bajo la validación metodológicamente correcta, la Regresión Logística optimizada, interpretable y con coeficientes que ya se corrigen espontáneamente hacia la dirección biológicamente correcta, alcanza el mejor desempeño del proyecto, revirtiendo la conclusión que sugería el split original.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% 5. ANÁLISIS CRÍTICO
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+
+\lang spanish
+Análisis Crítico
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:analisis-critico"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Comparación con la literatura
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Los dos trabajos que sirvieron de referencia para este proyecto, 
+\begin_inset CommandInset citation
+LatexCommand citet
+after ""
+before ""
+key "swain2024"
+literal "false"
+
+\end_inset
+
+ y 
+\begin_inset CommandInset citation
+LatexCommand citet
+after ""
+before ""
+key "alshammri2023"
+literal "false"
+
+\end_inset
+
+, reportan Accuracy entre 90% y 98% usando este mismo dataset, principalmente con Random Forest u otros ensambles de árboles. El Random Forest del Experimento N°1 (93.2%) y el del Experimento N°2 (94.9%) caen dentro de ese rango, de modo que en términos de exactitud bruta este trabajo reproduce lo reportado en la literatura. La Regresión Logística, en cambio, se queda por debajo (83.1% y 81.4% respectivamente), algo esperable considerando que ninguno de los dos estudios de referencia utiliza un modelo lineal como protagonista.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Sin embargo, comparar solo Accuracy deja fuera la pregunta que le interesa a este trabajo. Ni Swain et al.
+\begin_inset space \space{}
+
+\end_inset
+
+ni Alshammri et al.
+\begin_inset space \space{}
+
+\end_inset
+
+especifican en sus artículos si la partición de datos se hizo por paciente o por grabación individual. Dado que la documentación pública del dataset de UCI ni siquiera reporta correctamente el número de sujetos (la discrepancia de 31 vs.
+\begin_inset space \space{}
+
+\end_inset
+
+32 documentada en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:dataset"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+), es razonable preguntarse si sus cifras de 90–98% de Accuracy podrían estar sujetas al mismo problema de fuga de datos identificado en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+. No es posible afirmarlo con certeza sin acceso al código de esos estudios, pero la caída de casi 15 puntos porcentuales observada aquí al pasar de un split por grabación a uno por paciente sugiere que las cifras reportadas en la literatura deberían leerse con cautela, y no asumirse como el techo real de lo que estos modelos pueden lograr frente a un paciente genuinamente nuevo.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+La disyuntiva interpretabilidad-desempeño, revisada
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La pregunta que abrió este proyecto (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:introduccion"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) era si un modelo interpretable puede alcanzar un desempeño clínicamente aceptable frente a uno de caja negra. Los experimentos de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:resultados"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ dan una respuesta más matizada de lo que se anticipaba al comienzo.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Bajo el split original, la respuesta parecía negativa: el Random Forest superó a la Regresión Logística en todas las métricas, con una diferencia clínicamente relevante en falsos negativos (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:exp1"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Esa conclusión se mantuvo incluso después de optimizar hiperparámetros sobre ese mismo split (Experimento N°2, Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). El panorama cambia por completo bajo la validación por paciente (Tabla
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "tab:sintesis-cuatro-escenarios"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+): ahí, la Regresión Logística optimizada (AUC = 0.895) supera al Random Forest optimizado (AUC = 0.882). La disyuntiva entre exactitud e interpretabilidad, planteada como pregunta de investigación, resultó no ser tan real como sugería la evidencia inicial: buena parte de la ventaja aparente del modelo de caja negra dependía de una validación metodológicamente débil, no de una capacidad de modelado genuinamente superior.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Esto no significa que el Random Forest ni el análisis SHAP hayan sido un ejercicio inútil. El gráfico de dependencia de MDVP:Fo (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:interpretabilidad"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) mostró una interacción no lineal real que la Regresión Logística no puede representar por su estructura funcional. Ese hallazgo tiene valor en sí mismo, aunque no se haya traducido en una ventaja de desempeño bajo validación rigurosa. Dicho de otro modo: el Random Forest sí capta algo que la Regresión Logística no puede captar, pero ese algo extra no bastó, en este dataset, para compensar su mayor sensibilidad a la fuga de datos.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Limitaciones del tamaño muestral
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Con 32 pacientes, cualquier partición cruzada implica folds de validación con muy pocos sujetos (entre 6 y 7 en el esquema de 
+\shape italic
+GroupKFold
+\shape default
+ usado, Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Esto se refleja en desviaciones estándar amplias para las métricas bajo validación por paciente (por ejemplo, AUC-ROC 
+\begin_inset Formula $= 0.822 \pm 0.110$
+\end_inset
+
+ para la Regresión Logística), lo que indica que el desempeño puede variar bastante según qué pacientes específicos caigan en cada fold. Con una muestra tan pequeña no es posible calcular intervalos de confianza estrechos, ni garantizar que estos resultados se reproduzcan exactamente con otra semilla aleatoria.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+El uso de SMOTE agrava parcialmente este problema. Al generar muestras sintéticas a partir de solo 48 sujetos sanos originales, existe un límite real a cuánta información nueva puede aportar la técnica, más allá de interpolar entre los mismos pocos casos disponibles. Esto no invalida los resultados obtenidos, pero sí sugiere que las cifras de desempeño de este trabajo deben tratarse como una estimación razonable dado el contexto, no como un número definitivo.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Otras limitaciones encontradas durante el desarrollo
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Además del tamaño muestral, quedan otras limitaciones que surgieron durante la ejecución del proyecto y que conviene dejar registradas:
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+No se contó con un segundo cohorte de pacientes independiente. La validación por paciente de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ es la aproximación más cercana a una validación externa que fue posible construir con los datos disponibles, pero no la reemplaza. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+La búsqueda de hiperparámetros (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) se limitó a una grilla acotada, elegida por el tiempo de cómputo disponible. No puede descartarse que existan combinaciones fuera de esa grilla con mejor desempeño. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+El Experimento N°2 se evaluó sobre un único split de prueba, por lo que sus cifras puntuales heredan cierta variabilidad propia de una sola partición, a diferencia de las métricas de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+, que promedian varios folds. 
+\end_layout
+
+\begin_layout Itemize
+
+\lang spanish
+SHAP resuelve el problema de interpretabilidad del Random Forest a nivel de cada predicción individual, pero no ofrece un resumen tan simple y transportable como un coeficiente de regresión. Comunicarle a un equipo clínico que 
+\begin_inset Quotes fls
+\end_inset
+
+esta variable suma 1.4 unidades de log-odds
+\begin_inset Quotes frs
+\end_inset
+
+ es, en la práctica, más directo que explicar un gráfico de dependencia SHAP caso por caso. 
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% 6. CONCLUSIONES Y TRABAJO FUTURO
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Section
+
+\lang spanish
+Conclusiones y Trabajo Futuro
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset CommandInset label
+LatexCommand label
+name "sec:conclusiones"
+
+\end_inset
+
+
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Respuesta a la pregunta de investigación
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La pregunta que abrió este trabajo (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:introduccion"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) fue si un modelo interpretable puede alcanzar un desempeño clínicamente aceptable como herramienta de tamizaje para la EP, explicando al mismo tiempo su razonamiento en términos neurofisiológicos. La respuesta, a la luz de los experimentos desarrollados, es que sí, con una condición importante: la respuesta depende de cómo se valide el modelo.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Bajo una validación estándar por grabación, la Regresión Logística cumplió el umbral clínico propuesto (AUC-ROC 
+\begin_inset Formula $\geq 0.80$
+\end_inset
+
+) pero quedó por debajo del Random Forest en las tres métricas principales. Bajo una validación agrupada por paciente, metodológicamente más exigente, la Regresión Logística optimizada no solo mantuvo un desempeño clínicamente aceptable, sino que superó al Random Forest optimizado. Y en ningún momento dejó de ofrecer lo que el Random Forest no puede: coeficientes con dirección y magnitud interpretables, conectados a la neurofisiología conocida de la disfonía parkinsoniana: temblor laríngeo, bradicinesia, inestabilidad de presión subglótica.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+El hallazgo de la fuga de datos
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Si hay un resultado que atraviesa todo este informe, es el de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+: la partición de datos por grabación, en vez de por paciente, infla artificialmente el desempeño reportado, y lo hace de forma desigual entre modelos. El Random Forest, que parecía casi perfecto bajo el split original (AUC = 0.996), perdió 0.14 puntos de AUC bajo la validación correcta. La Regresión Logística, más simple, perdió menos de la mitad de eso.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Este hallazgo no estaba contemplado en el plan original del proyecto; surgió al revisar con más detalle cómo estaba construido el dataset. Su implicación va más allá de este trabajo puntual: cualquier estudio que utilice este mismo dataset de UCI sin dividir los datos por paciente corre el riesgo de reportar un desempeño que no es representativo de cómo se comportaría el modelo frente a un paciente nuevo en la clínica. Esto incluye, potencialmente, a parte de la literatura discutida en la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:analisis-critico"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Subsection
+
+\lang spanish
+Trabajo futuro
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Quedan tres líneas de trabajo que no se abordaron en esta entrega, por restricciones de tiempo más que por falta de relevancia.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+SMOTE-Tomek.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Este trabajo corrigió el efecto distorsionador de SMOTE sobre los coeficientes de la Regresión Logística (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:interpretabilidad"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+) mediante validación empírica y, de forma independiente, mediante el modelo Elastic Net (Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:gridsearch"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+). Una comparación completa entre SMOTE y SMOTE-Tomek, que además de generar muestras sintéticas elimina puntos ambiguos cerca de la frontera entre clases, permitiría evaluar si una técnica de balance más conservadora reduce esa distorsión desde el origen, en lugar de corregirla después.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Validación cruzada con 
+\begin_inset Formula $k=10$
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+Con los 32 pacientes actuales, un 
+\begin_inset Formula $k=10$
+\end_inset
+
+ dejaría folds de validación de apenas 3 personas, insuficientes para estimar métricas como AUC-ROC de forma confiable, ya que algunos folds podrían quedar sin representación de alguna clase. Esta línea de trabajo cobra sentido si en el futuro se dispone de un dataset más grande, ya sea una versión ampliada de este mismo estudio o un dataset acústico distinto con más sujetos.
+\end_layout
+
+\begin_layout Paragraph
+
+\lang spanish
+Validación externa con cohorte independiente.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+La validación por paciente de la Sección
+\begin_inset space ~
+
+\end_inset
+
+
+\begin_inset CommandInset ref
+LatexCommand ref
+reference "sec:validacion-paciente"
+plural "false"
+caps "false"
+noprefix "false"
+nolink "false"
+tuple "list"
+
+\end_inset
+
+ es la mejor aproximación posible con los datos disponibles, pero no reemplaza una validación externa real: evaluar el modelo entrenado en este trabajo sobre grabaciones de voz de pacientes de un centro clínico distinto, nunca vistas durante el desarrollo. Esa sería la prueba más exigente, y más convincente, de que los hallazgos de este trabajo generalizan más allá del dataset de 
+\begin_inset CommandInset citation
+LatexCommand citet
+after ""
+before ""
+key "little2009"
+literal "false"
+
+\end_inset
+
+.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+En conjunto, estas tres líneas apuntan en la misma dirección: robustecer, con más datos y más validaciones independientes, un hallazgo que, con lo disponible hasta ahora, se sostiene desde ángulos distintos: la corrección por correlación empírica, la validación por paciente, y la confirmación espontánea del modelo Elastic Net.
+\end_layout
+
+\begin_layout Standard
+
+\lang spanish
+
+\begin_inset ERT
+status collapsed
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+% BIBLIOGRAFÍA
+\end_layout
+
+\begin_layout Plain Layout
+% --------------------------------------------------------
+\end_layout
+
+\begin_layout Plain Layout
+
+\end_layout
+
+\end_inset
+
+ 
+\begin_inset CommandInset bibtex
+LatexCommand bibtex
+bibfiles "references"
+options "apalike"
+
+\end_inset
+
+
+\end_layout
+
+\end_body
+\end_document

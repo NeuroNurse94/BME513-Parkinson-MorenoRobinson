@@ -1,0 +1,1043 @@
+% ============================================================
+% main.tex — Informe final del proyecto BME513
+% "Clasificación del Parkinson con Enfoque Multidimensional
+%  de la Fonación: Un Enfoque Comparativo y de Interpretabilidad Clínica"
+%
+% Estructura mapeada directamente a la rúbrica de entrega final.
+% Cada sección se completará de forma incremental.
+% ============================================================
+
+\documentclass[11pt,a4paper]{article}
+
+% ------------------------------------------------------------
+% PAQUETES
+% ------------------------------------------------------------
+\usepackage[utf8]{inputenc}      % permite escribir tildes/ñ directo en el archivo
+\usepackage[T1]{fontenc}         % codificación correcta de caracteres acentuados al compilar
+\usepackage[spanish]{babel}      % traduce "Figura", "Tabla", fechas, etc. al español automáticamente
+\usepackage[margin=2.5cm]{geometry}  % márgenes de página
+\usepackage{graphicx}            % permite insertar imágenes (\includegraphics)
+\usepackage{booktabs}            % líneas de tabla de calidad profesional (\toprule, \midrule, \bottomrule)
+\usepackage{caption}             % control fino sobre el estilo de los captions de figuras/tablas
+\usepackage{amsmath}             % notación matemática (necesaria para ecuaciones de regresión logística, etc.)
+\usepackage{hyperref}            % convierte referencias cruzadas y citas en links clicables dentro del PDF
+\usepackage{natbib}              % estilo de citas autor-año (Swain et al., 2024) usando BibTeX
+\usepackage{xcolor}              % color de texto (usado para notas de trabajo internas, quitar al final)
+
+% Configuración de hyperref: links con color sutil en vez del azul/rojo por defecto
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=blue!50!black,
+    urlcolor=blue!50!black
+}
+
+% ------------------------------------------------------------
+% METADATOS DEL DOCUMENTO
+% ------------------------------------------------------------
+\title{\textbf{Clasificación de la Enfermedad de Parkinson con un Enfoque \\
+Multidimensional de la Fonación: \\
+Enfoque Comparativo y de Interpretabilidad Clínica}}
+
+\author{
+    Robinson Moreno Martínez \\
+    \small Doctorado en Ciencias e Ingeniería para la Salud \\
+    \small Universidad de Valparaíso, Chile \\
+    \small Asignatura: IA para Salud (BME513)
+}
+
+\date{Julio 2026}
+
+% ============================================================
+% CUERPO DEL DOCUMENTO
+% ============================================================
+\begin{document}
+
+\maketitle
+
+% --------------------------------------------------------
+% RESUMEN
+% --------------------------------------------------------
+\begin{abstract}
+La enfermedad de Parkinson (EP) se manifiesta tempranamente en alteraciones sutiles de la
+fonación, muchas veces imperceptibles al oído humano pero detectables mediante análisis
+acústico computacional. Los modelos de clasificación automática basados en Random Forest
+reportados en la literatura alcanzan una precisión elevada (90--98\%) pero funcionan como
+cajas negras, lo que limita su adopción clínica. Este trabajo evalúa si un modelo
+interpretable ---Regresión Logística con regularización L2/Elastic Net--- puede alcanzar un
+desempeño clínicamente aceptable como herramienta de tamizaje para EP, comparándolo contra
+un Random Forest de referencia, utilizando el \textit{Parkinson's Data Set} de UCI (195
+grabaciones de voz sostenida de 32 pacientes). El pipeline incluyó balance de clases con
+SMOTE, optimización de hiperparámetros mediante \textit{GridSearchCV}, y dos análisis de
+interpretabilidad complementarios: los coeficientes de la regresión logística y los valores
+SHAP sobre el Random Forest. Bajo la validación estándar por grabación, el Random Forest
+superó consistentemente a la Regresión Logística (AUC-ROC = 0.996 vs.\ 0.898). Sin embargo,
+se identificó fuga de datos a nivel de paciente en dicho split, ya que múltiples grabaciones
+de una misma persona podían quedar repartidas entre entrenamiento y prueba. Al implementar
+una validación cruzada agrupada por paciente (\textit{GroupKFold}), el desempeño de ambos
+modelos disminuyó, pero de forma desigual: el Random Forest sufrió una caída sustancialmente
+mayor, y la Regresión Logística optimizada terminó superando al Random Forest optimizado
+(AUC-ROC = 0.895 vs.\ 0.882). Estos resultados sugieren que buena parte de la ventaja
+reportada en la literatura para modelos de caja negra puede ser, al menos en este dataset,
+un artefacto de validaciones metodológicamente inadecuadas, y que un modelo interpretable,
+correctamente evaluado, puede ser una alternativa clínicamente viable y más transparente
+para el tamizaje de la EP.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% --------------------------------------------------------
+% 1. INTRODUCCIÓN
+% --------------------------------------------------------
+\section{Introducción}
+\label{sec:introduccion}
+
+La enfermedad de Parkinson (EP) es un trastorno neurodegenerativo caracterizado por la
+pérdida progresiva de neuronas dopaminérgicas en la sustancia negra compacta (SNc). El
+déficit resultante en la síntesis de dopamina (DA) produce alteraciones motoras sutiles
+desde etapas muy tempranas de la enfermedad, entre ellas la \textit{disfonía parkinsoniana}:
+cambios en el tono, el volumen y la calidad de la voz que suelen ser imperceptibles para el
+oído humano, pero que pueden detectarse mediante algoritmos de análisis acústico
+\citep{little2009}.
+
+Actualmente existen modelos de clasificación automática de EP a partir de características
+acústicas de la voz que alcanzan una precisión elevada, típicamente entre 90\% y 98\%,
+mayoritariamente basados en ensambles de árboles de decisión como Random Forest
+\citep{swain2024,alshammri2023}. El problema práctico es que estos modelos funcionan como
+``cajas negras'': no permiten comprender qué características acústicas orientan una
+predicción específica, lo cual constituye un obstáculo real para su adopción en la práctica
+clínica, donde el personal de salud necesita entender el razonamiento detrás de un resultado
+diagnóstico, no solo confiar en su exactitud reportada.
+
+A partir de esta tensión entre exactitud e interpretabilidad, este trabajo se plantea la
+siguiente pregunta de investigación: \textit{¿es posible que un modelo interpretable, como
+la Regresión Logística, alcance un desempeño clínicamente aceptable como herramienta de
+tamizaje para la EP, a la vez que permite explicar su razonamiento diagnóstico en términos
+neurofisiológicos?}
+
+\paragraph{Objetivo general.} Construir y comparar dos pipelines de clasificación de EP
+basados en características acústicas de la voz: un modelo interpretable (Regresión
+Logística) y un modelo de alta precisión de referencia (Random Forest), evaluando si el
+primero alcanza un desempeño clínicamente aceptable (AUC-ROC $\geq 0.80$) y permite una
+interpretación neurofisiológica de sus coeficientes.
+
+\paragraph{Objetivos específicos.}
+\begin{itemize}
+    \item Reproducir y comparar las métricas de desempeño (Accuracy, F2-Score, AUC-ROC)
+    reportadas en estudios previos que utilizan el mismo dataset.
+    \item Identificar las variables acústicas con mayor peso discriminativo y conectarlas
+    con la neurofisiología dopaminérgica de la EP.
+    \item Evaluar la interpretabilidad clínica de la Regresión Logística como alternativa al
+    Random Forest, incluyendo una comparación directa mediante SHAP.
+    \item Documentar y analizar el efecto del balance de clases mediante SMOTE sobre la
+    distribución de los datos y sobre los coeficientes del modelo.
+    \item Evaluar la validez de la metodología de validación empleada, verificando la
+    ausencia de fuga de datos a nivel de paciente.
+\end{itemize}
+
+\paragraph{Dataset.} Se utilizó el \textit{Parkinson's Data Set} del UCI Machine Learning
+Repository, donado por Max Little (Oxford University) \citep{little2009}. El conjunto
+contiene 195 grabaciones de voz sostenida correspondientes a 32
+personas\footnote{La documentación oficial de UCI reporta 31 sujetos; la discrepancia y su
+verificación empírica se documentan en la Sección~\ref{sec:dataset}.} (147 grabaciones de
+pacientes con EP, 48 de sujetos sanos), con 23 variables acústicas por muestra. La
+descripción detallada del dataset, el preprocesamiento aplicado y las decisiones de diseño
+del pipeline se presentan en la Sección~\ref{sec:implementacion}.
+
+% --------------------------------------------------------
+% 2. DESCRIPCIÓN DE LA SOLUCIÓN PROPUESTA
+% --------------------------------------------------------
+\section{Descripción de la Solución Propuesta}
+\label{sec:solucion}
+
+\subsection{Arquitectura del Pipeline}
+\label{sec:arquitectura}
+
+El sistema se organiza como un pipeline secuencial de nueve etapas, implementado en Python
+(\texttt{scikit-learn}, \texttt{imbalanced-learn}, \texttt{shap}, \texttt{pandas},
+\texttt{matplotlib}, \texttt{seaborn}):
+
+\begin{enumerate}
+    \item \textbf{Carga y curaduría de datos.} Descarga del \textit{Parkinson's Data Set}
+    de UCI, inspección de tipos, valores nulos y estadísticas descriptivas; verificación
+    empírica del número real de pacientes mediante el identificador de sujeto embebido en
+    la columna \texttt{name}.
+
+    \item \textbf{Exploración y selección de variables.} Análisis univariado, bivariado y de
+    correlación sobre las 23 variables acústicas originales, con selección de un
+    subconjunto de 8 variables representativas con base en criterio clínico-bibliográfico
+    (Sección~\ref{sec:dataset}).
+
+    \item \textbf{Balance de clases (SMOTE).} Generación de muestras sintéticas de la clase
+    minoritaria (sujetos sanos) para corregir el desequilibrio original (75.4\% EP vs.\
+    24.6\% sanos).
+
+    \item \textbf{Normalización y división train/test.} Estandarización de variables
+    (media cero, desviación estándar uno) y partición estratificada 80/20.
+
+    \item \textbf{Entrenamiento y evaluación inicial (Experimento N\textdegree{}1).}
+    Entrenamiento de Regresión Logística L2 y Random Forest con hiperparámetros por
+    defecto; evaluación mediante Accuracy, F2-Score, AUC-ROC, Precision/Recall/F1,
+    curva Precision-Recall y calibración.
+
+    \item \textbf{Interpretabilidad.} Análisis de los coeficientes de la Regresión
+    Logística (magnitud y dirección biológica) y de los valores SHAP del Random Forest,
+    incluyendo un análisis de dependencia para detectar interacciones no lineales entre
+    variables.
+
+    \item \textbf{Validación robusta por paciente.} Validación cruzada agrupada por
+    paciente (\textit{GroupKFold}) como sustituto metodológico de una validación externa,
+    con SMOTE reajustado dentro de cada fold de entrenamiento.
+
+    \item \textbf{Optimización de hiperparámetros.} Búsqueda en grilla
+    (\textit{GridSearchCV}) sobre el tipo de regularización (L1, L2, Elastic Net) y la
+    fuerza de regularización de la Regresión Logística, y sobre la profundidad y número de
+    árboles del Random Forest, utilizando la validación por paciente de la etapa anterior
+    como esquema de evaluación.
+
+    \item \textbf{Reentrenamiento final (Experimento N\textdegree{}2).} Reentrenamiento de
+    ambos modelos con los hiperparámetros óptimos encontrados, evaluado sobre el mismo
+    split del Experimento N\textdegree{}1 para permitir una comparación directa.
+\end{enumerate}
+
+Esta arquitectura difiere de la propuesta inicial del proyecto en dos aspectos
+metodológicos importantes, ambos motivados por hallazgos emergentes durante el desarrollo:
+la incorporación de la validación por paciente (etapa 7), tras detectar fuga de datos en la
+partición original, y la aplicación de SMOTE \emph{dentro} de cada fold de validación en
+lugar de una única vez sobre todo el conjunto de datos. Ambas decisiones se documentan en
+detalle en la Sección~\ref{sec:decisiones}.
+
+\subsection{Justificación de los Modelos}
+\label{sec:justificacion}
+
+La elección de la Regresión Logística como modelo interpretable no fue arbitraria. Con solo
+195 muestras (32 pacientes), un modelo con regularización L1 pura tiende a descartar
+variables de forma inestable: en un dataset pequeño, una variable puede entrar o salir del
+modelo según la partición aleatoria, lo que dificulta la interpretación clínica. La
+regularización L2 evita este problema comprimiendo todos los coeficientes hacia cero sin
+llegar a eliminarlos, preservando la contribución de cada variable acústica. Dado que la
+selección de las 8 variables ya se realizó manualmente con criterio clínico y sustento
+bibliográfico (Sección~\ref{sec:dataset}), la selección automática de variables que ofrece
+L1 no aportaba valor adicional en la formulación inicial del proyecto. La prioridad
+metodológica era poder afirmar, para cada variable, una dirección y magnitud de efecto
+estables.
+
+Esta decisión inicial se sometió a prueba en la Sección~\ref{sec:gridsearch}, comparando
+explícitamente L1, L2 y Elastic Net mediante \textit{GridSearchCV}. El resultado (una
+combinación predominantemente L2 con un componente L1 menor, que no eliminó ninguna variable)
+confirma retrospectivamente que la selección manual de variables ya era eficiente,
+validando la justificación original.
+
+La elección del Random Forest como modelo de referencia responde a una lógica clínica más
+que técnica. La literatura que analiza específicamente este dataset reporta sus mejores
+métricas utilizando ensambles de árboles de decisión \citep{swain2024,alshammri2023}, lo que
+convierte al Random Forest en el punto de comparación más honesto disponible. Además, el
+Random Forest no requiere asumir una distribución particular de las variables para
+funcionar bien, una ventaja real en este dataset, donde variables como el jitter, el
+shimmer y el PPE presentan distribuciones asimétricas con colas largas (Sección~\ref{sec:dataset}).
+
+Lo que el Random Forest no ofrece, y que constituye el centro de este proyecto, es la
+capacidad de explicar su razonamiento en términos que tengan sentido clínico directo: puede
+cuantificarse cuánto contribuye cada variable a la predicción global (mediante SHAP), pero
+esa contribución no se traduce naturalmente en una dirección y magnitud interpretable para
+un médico, como sí ocurre con un coeficiente de regresión. Esa limitación, y cuánto
+desempeño se sacrifica al elegir el modelo que sí puede explicarse, es precisamente lo
+que los experimentos de la Sección~\ref{sec:resultados} buscan cuantificar.
+
+% --------------------------------------------------------
+% 3. IMPLEMENTACIÓN
+% --------------------------------------------------------
+\section{Implementación}
+\label{sec:implementacion}
+
+\subsection{Dataset y Preprocesamiento}
+\label{sec:dataset}
+
+Se utilizó el \textit{Parkinson's Data Set} del UCI Machine Learning Repository, donado por
+Max Little (Oxford University) \citep{little2009}. El dataset contiene 195 grabaciones de
+voz sostenida, con 23 variables acústicas por muestra y una variable de respuesta
+\texttt{status} (1 = Parkinson, 0 = sano). Si bien la documentación oficial reporta 31
+sujetos, la extracción del identificador de paciente embebido en la columna \texttt{name}
+(patrón \texttt{S} seguido de dígitos, p.\ ej.\ \texttt{phon\_R01\_S01\_1}) reveló 32 sujetos
+únicos con numeración no correlativa (S01--S50), cada uno con un valor de \texttt{status}
+consistente entre todas sus grabaciones (sin mezcla entre clases). Esta discrepancia se
+documenta como hallazgo de curaduría propia; los 32 identificadores verificados
+empíricamente son los que se utilizan en la validación por paciente de la
+Sección~\ref{sec:validacion-paciente}.
+
+La Figura~\ref{fig:univariadas} muestra la distribución univariada de las 23 variables
+acústicas originales.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig01_distribuciones_univariadas.png}
+    \caption{Distribución univariada de las 23 variables acústicas del \textit{Parkinson's
+    Data Set} ($n=195$ muestras). Las variables se agrupan en cuatro familias: frecuencias
+    fundamentales (MDVP:Fo, Fhi, Flo), medidas de variación de frecuencia o \textit{jitter},
+    medidas de variación de amplitud o \textit{shimmer}, y medidas de dinámica no lineal
+    (NHR, HNR, RPDE, DFA, spread1, spread2, D2, PPE). Las variables de perturbación vocal
+    presentan distribuciones fuertemente asimétricas con cola derecha.}
+    \label{fig:univariadas}
+\end{figure}
+
+Separando estas distribuciones por grupo diagnóstico (Figura~\ref{fig:por-status}), las
+medidas de dinámica no lineal muestran la mayor separabilidad visual entre pacientes con EP
+y sujetos sanos, mientras que las frecuencias fundamentales (MDVP:Fo, MDVP:Flo) presentan
+solapamiento considerable.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig02_distribuciones_por_status.png}
+    \caption{Distribución de las 23 variables acústicas separadas por grupo diagnóstico
+    (Parkinson, $n=147$; sano, $n=48$). Las medidas no lineales (spread1, PPE) muestran la
+    mayor separabilidad entre grupos.}
+    \label{fig:por-status}
+\end{figure}
+
+\paragraph{Selección de 8 variables (de 23).} Alimentar los modelos con las 23 variables
+originales introduce redundancia matemática: varias familias de variables (las cinco medidas
+de \textit{jitter}, las seis de \textit{shimmer}) son prácticamente idénticas entre sí en
+su distribución, como se observa en el análisis de correlación por pares
+(Figura~\ref{fig:pairplot}). Con base en criterio clínico y bibliográfico se seleccionó un
+subconjunto de 8 variables representativas. Las dos frecuencias fundamentales (MDVP:Fo,
+MDVP:Flo) se incluyeron porque la rigidez y la bradicinesia de los músculos laríngeos
+impiden que las cuerdas vocales se tensen y relajen con normalidad, lo que reduce el rango de
+tonos que un paciente puede alcanzar. MDVP:Shimmer y MDVP:APQ capturan, por su parte, la
+debilidad respiratoria y el temblor de esos mismos músculos, que dificultan sostener una
+presión de aire constante durante la fonación. El grupo más numeroso, las cuatro medidas no
+lineales (HNR, spread1, spread2, PPE), cuantifica el desorden acústico asociado al temblor
+laríngeo patológico, incluyendo micro-temblores caóticos que las medidas lineales simples no
+logran capturar. Estas tres agrupaciones no pretenden ser categorías cerradas; son, más bien,
+una forma útil de ordenar por qué cada variable se consideró clínicamente relevante antes de
+empezar el modelado.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/fig03_analisis_bivariado.png}
+    \caption{Análisis bivariado de cuatro pares de características acústicas seleccionadas,
+    representando las tres dimensiones neurofisiológicas del deterioro vocal: variación de
+    frecuencia, inestabilidad de amplitud y desorden no lineal.}
+    \label{fig:bivariado}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig04_pairplot.png}
+    \caption{Matriz de correlación por pares (\textit{pairplot}) de las 8 características
+    acústicas seleccionadas, separadas por grupo diagnóstico. Las variables no lineales
+    spread1 y PPE presentan la mayor separación entre grupos.}
+    \label{fig:pairplot}
+\end{figure}
+
+\paragraph{Balance de clases.} El dataset original presenta un desequilibrio severo de
+clases (75.4\% Parkinson vs.\ 24.6\% sanos). Se aplicó SMOTE \citep{chawla2002} para generar
+muestras sintéticas de la clase minoritaria mediante interpolación entre $k=5$ vecinos más
+cercanos, resultando en un conjunto balanceado de 294 muestras (147 por clase;
+Figura~\ref{fig:smote}). Posteriormente se aplicó \texttt{StandardScaler} para normalizar
+todas las variables a media cero y desviación estándar uno.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.75\textwidth]{figures/fig05_smote_antes_despues.png}
+    \caption{Distribución de clases antes y después de la aplicación de SMOTE. El balance se
+    logró mediante la generación de 99 muestras sintéticas de la clase minoritaria.}
+    \label{fig:smote}
+\end{figure}
+
+\subsection{Decisiones de Diseño Relevantes}
+\label{sec:decisiones}
+
+Dos decisiones de diseño, ambas motivadas por hallazgos emergentes durante el desarrollo del
+proyecto y no anticipadas en la propuesta original, resultaron centrales para la validez
+metodológica de los resultados.
+
+\paragraph{SMOTE dentro de cada fold, no antes del split.} La implementación inicial (Sección~\ref{sec:exp1})
+aplicó SMOTE una única vez sobre todo el conjunto de datos, antes de dividir en
+entrenamiento y prueba. Esto tiene un efecto secundario no trivial: al generar muestras
+sintéticas por interpolación en variables con distribuciones solapadas entre clases (como
+HNR, MDVP:Fo y MDVP:Flo), algunas muestras sintéticas cruzan la frontera diagnóstica real,
+distorsionando la señal que el modelo aprende (Sección~\ref{sec:interpretabilidad}). A
+partir de este hallazgo, todas las validaciones cruzadas posteriores del proyecto (por
+paciente y durante la optimización de hiperparámetros) reajustan SMOTE
+\emph{exclusivamente} con los datos de entrenamiento de cada fold, dejando el fold de
+validación con sus datos originales, sin sintéticos.
+
+\paragraph{Validación agrupada por paciente como sustituto de validación externa.} El
+dataset contiene, en promedio, 6 grabaciones por paciente. Una división train/test por
+grabación (como la del Experimento N\textdegree{}1) puede dejar grabaciones de una
+misma persona repartidas entre entrenamiento y prueba, lo que constituye una fuga de datos:
+el modelo no está siendo evaluado en una persona genuinamente nueva. No se contó con un
+segundo cohorte independiente para una validación externa en sentido estricto; en su lugar,
+se implementó \textit{GroupKFold} agrupando por paciente (Sección~\ref{sec:validacion-paciente}),
+que garantiza que todas las grabaciones de un mismo sujeto permanezcan siempre en el mismo
+fold. Esta misma estrategia de validación se reutilizó como esquema de evaluación durante la
+optimización de hiperparámetros (Sección~\ref{sec:gridsearch}), para evitar reintroducir la
+fuga de datos en esa etapa posterior del pipeline.
+
+% --------------------------------------------------------
+% 4. METODOLOGÍA EXPERIMENTAL Y RESULTADOS
+% --------------------------------------------------------
+\section{Metodología Experimental y Resultados}
+\label{sec:resultados}
+
+\subsection{Experimento N\textdegree{}1: Modelos con Hiperparámetros por Defecto}
+\label{sec:exp1}
+
+Como línea base, se entrenaron ambos modelos con hiperparámetros por defecto
+(\texttt{C=1.0} para la Regresión Logística L2; configuración por defecto de
+\texttt{scikit-learn} para el Random Forest) sobre el conjunto balanceado con SMOTE
+($n=294$), con una división 80/20 estratificada ($n_{\text{train}}=235$,
+$n_{\text{test}}=59$).
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Métrica} & \textbf{Reg. Logística} & \textbf{Random Forest} & \textbf{Referencia lit.} \\
+        \midrule
+        Accuracy & 83.1\% & \textbf{93.2\%} & 90--98\% \\
+        F2-Score & 0.780 & \textbf{0.909} & --- \\
+        AUC-ROC  & 0.898 & \textbf{0.996} & --- \\
+        \bottomrule
+    \end{tabular}
+    \caption{Métricas de desempeño del Experimento N\textdegree{}1. AUC-ROC calculado a
+    partir de probabilidades predichas (\texttt{predict\_proba}). Referencias de literatura:
+    \citet{swain2024}, \citet{alshammri2023}.}
+    \label{tab:exp1-metricas}
+\end{table}
+
+Ambos modelos superan el umbral de 0.80 considerado clínicamente aceptable para
+herramientas de tamizaje, tanto en Accuracy como en AUC-ROC (Tabla~\ref{tab:exp1-metricas},
+Figura~\ref{fig:exp1}). El Random Forest supera a la Regresión Logística en las tres
+métricas; la diferencia más relevante clínicamente está en los falsos negativos: 7 para la
+Regresión Logística versus 3 para el Random Forest (Figura~\ref{fig:exp1}, paneles central y
+derecho). Dicho de otro modo, con el modelo interpretable quedarían sin detectar 4 pacientes
+con EP que el Random Forest sí identifica, una diferencia real que no puede ignorarse en
+un contexto de tamizaje diagnóstico.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig06_experimento1_comparacion.png}
+    \caption{Resultados del Experimento N\textdegree{}1. Panel izquierdo: comparación de
+    métricas de desempeño, con línea de referencia en 0.80. Panel central: matriz de
+    confusión de la Regresión Logística (Accuracy = 83.1\%). Panel derecho: matriz de
+    confusión del Random Forest (Accuracy = 93.2\%).}
+    \label{fig:exp1}
+\end{figure}
+
+\paragraph{Análisis de la curva ROC.} En el punto óptimo según el índice de Youden, la
+Regresión Logística alcanzó Sensibilidad = 0.76 y Especificidad = 0.90 (umbral = 0.54),
+mientras que el Random Forest logró Sensibilidad = 1.00 y Especificidad = 0.97 (umbral =
+0.38). El AUC del Random Forest (0.996) es prácticamente perfecto, lo cual (en un
+conjunto de prueba de apenas 59 muestras) constituye en sí mismo una señal de alerta que
+motiva la validación por paciente presentada en la Sección~\ref{sec:validacion-paciente}.
+Desde la perspectiva del tamizaje diagnóstico, la especificidad elevada de la Regresión
+Logística implica una baja tasa de falsos positivos (menos derivaciones innecesarias),
+aunque su sensibilidad de 0.76 implica que un subconjunto de pacientes con EP en etapa
+temprana podría no ser detectado. Este balance puede ajustarse modificando el umbral de
+decisión según las necesidades del contexto clínico, una ventaja adicional de los modelos
+que exponen probabilidades de predicción en lugar de solo una clasificación binaria.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig07_curva_roc.png}
+    \caption{Curvas ROC del Experimento N\textdegree{}1. Panel izquierdo: espacio estándar
+    (1$-$Especificidad vs.\ Sensibilidad), con el umbral óptimo de Youden marcado para cada
+    modelo. Panel derecho: espacio Sensibilidad vs.\ Especificidad (perspectiva clínica), con
+    la zona sombreada indicando desempeño clínicamente aceptable (Sensibilidad $>0.80$ y
+    Especificidad $>0.80$).}
+    \label{fig:roc-exp1}
+\end{figure}
+
+\subsection{Métricas Extendidas}
+\label{sec:metricas-extendidas}
+
+Dado que la Tabla~\ref{tab:exp1-metricas} resume el desempeño en tres métricas agregadas, se
+calcularon métricas adicionales que descomponen el desempeño por clase y que son más
+exigentes en el contexto de un dataset originalmente desbalanceado.
+
+\paragraph{Precision, Recall y F1 por clase.} El Recall de la clase Parkinson equivale a la
+Sensibilidad ya reportada en la Sección~\ref{sec:exp1}; la Precision de esa misma clase
+indica qué fracción de los diagnósticos positivos del modelo son clínicamente correctos,
+métrica relevante porque cada falso positivo implica una derivación innecesaria a
+neurología.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{llccc c}
+        \toprule
+        \textbf{Clase} & \textbf{Modelo} & \textbf{Precision} & \textbf{Recall} & \textbf{F1-Score} & \textbf{N} \\
+        \midrule
+        Sano (0)      & Reg. Logística & 0.794 & 0.900 & 0.844 & 30 \\
+        Parkinson (1) & Reg. Logística & 0.880 & 0.759 & 0.815 & 29 \\
+        Sano (0)      & Random Forest  & 0.906 & 0.967 & 0.935 & 30 \\
+        Parkinson (1) & Random Forest  & 0.963 & 0.897 & 0.929 & 29 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Precision, Recall y F1-Score por clase y modelo (Experimento N\textdegree{}1).}
+    \label{tab:precision-recall-f1}
+\end{table}
+
+La brecha entre modelos es más amplia en Recall que en Precision: cuando la Regresión
+Logística marca a un paciente como enfermo, acierta casi con la misma frecuencia que el
+Random Forest (88.0\% vs.\ 96.3\%), pero detecta una fracción menor del total de enfermos
+reales (75.9\% vs.\ 89.7\%), coherente con los 7 falsos negativos ya reportados en la
+matriz de confusión (Figura~\ref{fig:exp1}).
+
+\paragraph{Curva Precision-Recall (AUPRC).} El AUC-ROC puede resultar engañosamente alto
+cuando una clase domina el conjunto original (75.4\% Parkinson vs.\ 24.6\% sanos), porque el
+eje de falsos positivos se diluye contra una clase mayoritaria grande. La curva
+Precision-Recall no utiliza verdaderos negativos en su cálculo, por lo que es una métrica
+más exigente en este escenario. La Regresión Logística obtuvo AUPRC = 0.917, frente a 0.995
+del Random Forest, contra una línea base de clasificador aleatorio de 0.492 (proporción de
+positivos en el set de prueba balanceado; Figura~\ref{fig:auprc}). La brecha entre ambos
+modelos (0.078) es comparable a la observada en AUC-ROC (0.898 vs.\ 0.996, brecha de 0.098),
+lo que confirma que la ventaja del Random Forest no es un artefacto del desbalance de clases
+ni de la elección de métrica.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/fig08_curva_pr_auprc.png}
+    \caption{Curva Precision-Recall del Experimento N\textdegree{}1. La línea gris punteada
+    representa la línea base de un clasificador aleatorio (AP = 0.492).}
+    \label{fig:auprc}
+\end{figure}
+
+\paragraph{Calibración y Brier Score.} Se evaluó si las probabilidades predichas por cada
+modelo son clínicamente confiables, dado que la utilidad de ajustar el umbral de decisión
+según el contexto clínico (Sección~\ref{sec:exp1}) asume probabilidades bien calibradas. El
+Brier Score (0 = calibración perfecta) fue de 0.125 para la Regresión Logística y 0.039 para
+el Random Forest (Figura~\ref{fig:calibracion}). La curva de calibración de la Regresión
+Logística muestra una subestimación del riesgo en el rango medio-alto de probabilidades (en
+torno a 0.7, la fracción real de positivos es de solo 0.5), mientras que el Random Forest se
+mantiene más cercano a la diagonal de calibración perfecta, aunque satura rápidamente hacia
+probabilidades extremas. Este resultado debe interpretarse con cautela: el análisis se
+realizó sobre el split original por grabación, el mismo que la Sección~\ref{sec:validacion-paciente}
+muestra afectado por fuga de datos, por lo que parte de la buena calibración aparente del
+Random Forest podría estar igualmente inflada por ese efecto.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.55\textwidth]{figures/fig09_calibracion.png}
+    \caption{Curva de calibración del Experimento N\textdegree{}1. La diagonal punteada
+    representa calibración perfecta.}
+    \label{fig:calibracion}
+\end{figure}
+
+\subsection{Interpretabilidad}
+\label{sec:interpretabilidad}
+
+\paragraph{Coeficientes de la Regresión Logística.} El análisis inicial de los coeficientes
+reveló que HNR, MDVP:Fo y MDVP:Flo presentaban signo positivo, en contradicción con su
+correlación empírica negativa con el diagnóstico de EP ($r=-0.457$, $-0.388$ y $-0.419$
+respectivamente) y con la neurofisiología conocida (Figura~\ref{fig:coef-raw}). Esta
+discrepancia se atribuyó al efecto de SMOTE sobre las distribuciones solapadas de estas
+variables: al generar muestras sintéticas de sujetos sanos por interpolación en un espacio
+donde estas variables se solapan entre grupos, algunas muestras cruzaron la frontera
+diagnóstica, confundiendo al modelo L2. Se procedió a validar la dirección de cada
+coeficiente contra su correlación empírica en los datos originales, obteniendo los
+coeficientes corregidos de la Figura~\ref{fig:coef-corregidos} y la Tabla~\ref{tab:jerarquia}.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig10b_coeficientes_sin_corregir_apoyo.png}
+    \caption{Coeficientes \emph{sin corregir} de la Regresión Logística L2. HNR, MDVP:Fo y
+    MDVP:Flo presentan signo positivo (factor de riesgo), en contradicción con su
+    correlación empírica negativa con la EP.}
+    \label{fig:coef-raw}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig10_coeficientes_corregidos.png}
+    \caption{Coeficientes \emph{corregidos} mediante validación con correlación empírica.
+    Panel izquierdo: log-odds ordenados por magnitud absoluta. Panel derecho: Odds Ratios
+    (OR $<1$ indica efecto protector, OR $>1$ indica factor de riesgo).}
+    \label{fig:coef-corregidos}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lccl}
+        \toprule
+        \textbf{Variable} & \textbf{Log-Odds} & \textbf{Odds Ratio} & \textbf{Efecto clínico} \\
+        \midrule
+        spread1       & +1.401 & 4.058 & Factor de riesgo \\
+        MDVP:Shimmer  & +0.892 & 2.439 & Factor de riesgo \\
+        MDVP:APQ      & +0.752 & 2.122 & Factor de riesgo \\
+        PPE           & +0.577 & 1.781 & Factor de riesgo \\
+        spread2       & +0.543 & 1.722 & Factor de riesgo \\
+        HNR           & +0.487 & 1.627 & Protector real$^{*}$ \\
+        MDVP:Fo       & +0.185 & 1.203 & Protector real$^{*}$ \\
+        MDVP:Flo      & +0.039 & 1.039 & Protector real$^{*}$ ($\approx 0$) \\
+        \bottomrule
+    \end{tabular}
+    \caption{Jerarquía de importancia de la Regresión Logística tras la corrección de
+    signo. $^{*}$HNR, MDVP:Fo y MDVP:Flo presentan coeficientes con signo distorsionado por
+    el efecto de SMOTE; la dirección real se estableció mediante correlación empírica.}
+    \label{tab:jerarquia}
+\end{table}
+
+Las cinco variables de mayor peso discriminativo (spread1, MDVP:Shimmer, MDVP:APQ, PPE y
+spread2) corresponden a medidas de inestabilidad y desorden acústico, coherentes con el
+temblor laríngeo producido por la disfunción nigroestriatal dopaminérgica. En conjunto, los
+resultados son consistentes con la hipótesis de que la disfonía parkinsoniana se manifiesta
+predominantemente como desorden acústico no lineal antes que como alteración del tono
+fundamental.
+
+\paragraph{SHAP sobre el Random Forest.} Para obtener una interpretación equivalente del
+Random Forest, se calcularon valores SHAP (\textit{SHapley Additive exPlanations}) sobre el
+modelo optimizado (Sección~\ref{sec:gridsearch}), que cuantifican la contribución de cada
+variable a la predicción de cada paciente individual (Figura~\ref{fig:shap-summary}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.8\textwidth]{figures/fig11_shap_summary.png}
+    \caption{Gráfico resumen SHAP para el Random Forest optimizado. Cada punto representa un
+    paciente; el eje horizontal indica cuánto empujó esa variable la predicción hacia
+    Parkinson (derecha) o sano (izquierda); el color indica si el valor de la variable era
+    alto (rojo) o bajo (azul).}
+    \label{fig:shap-summary}
+\end{figure}
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{cll}
+        \toprule
+        \textbf{Ranking} & \textbf{Random Forest (SHAP)} & \textbf{Reg.\ Logística (coef.)} \\
+        \midrule
+        1 & spread1      & spread1 \\
+        2 & PPE          & PPE \\
+        3 & MDVP:Fo      & spread2 \\
+        4 & MDVP:APQ     & MDVP:Shimmer \\
+        5 & spread2      & MDVP:APQ \\
+        6 & MDVP:Shimmer & MDVP:Flo \\
+        7 & MDVP:Flo     & HNR \\
+        8 & HNR          & MDVP:Fo \\
+        \bottomrule
+    \end{tabular}
+    \caption{Comparación de jerarquías de importancia entre Random Forest (SHAP) y Regresión
+    Logística (coeficientes).}
+    \label{tab:comparacion-jerarquias}
+\end{table}
+
+Las dos variables más importantes, spread1 y PPE, coinciden exactamente en ambos modelos ---
+una validación cruzada relevante, ya que dos algoritmos de naturaleza completamente distinta
+(uno lineal, uno basado en árboles) llegan independientemente a la misma conclusión sobre
+las variables biológicamente más informativas. La discrepancia más notable es MDVP:Fo:
+tercera variable más importante para el Random Forest, pero la de menor peso para la
+Regresión Logística. Un modelo lineal asigna a cada variable un único coeficiente, que
+asume un efecto constante e independiente del valor de las demás variables; un modelo basado
+en árboles, en cambio, puede capturar efectos condicionales, donde una variable importa
+\emph{en combinación} con otra.
+
+Para investigar esta discrepancia, se generó un gráfico de dependencia SHAP para MDVP:Fo
+(Figura~\ref{fig:shap-dependence}). El patrón observado no es una relación monotónica, sino
+una curva con un valle (contribución negativa) en valores bajos-intermedios de Fo, seguida
+de un pico (contribución positiva) en valores intermedios, y nuevamente contribución
+negativa en valores altos. El color, que codifica el valor de PPE, sugiere además una
+interacción: en la región del pico, los pacientes con PPE alto (rojo) tienden a mostrar una
+contribución mayor que los de PPE bajo (azul).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.7\textwidth]{figures/fig12_shap_dependence.png}
+    \caption{Gráfico de dependencia SHAP para MDVP:Fo. El color codifica el valor de PPE en
+    cada paciente.}
+    \label{fig:shap-dependence}
+\end{figure}
+
+Esta no linealidad explica por qué la Regresión Logística asignó a MDVP:Fo un coeficiente
+cercano a cero (Tabla~\ref{tab:jerarquia}): un ajuste lineal, al intentar resumir una
+relación que sube y baja en distintos tramos, promedia sus componentes positivos y
+negativos, cancelándolos. Este hallazgo ilustra concretamente el costo de interpretabilidad
+que asume el modelo lineal: existe información real en los datos que el modelo
+interpretable no puede representar por su estructura funcional, no por una limitación de los
+datos en sí. Este punto se retoma en el Análisis Crítico (Sección~\ref{sec:analisis-critico}).
+
+\subsection{Validación Robusta por Paciente}
+\label{sec:validacion-paciente}
+
+El dataset contiene 195 grabaciones provenientes de solo 32 personas
+(Sección~\ref{sec:dataset}), con un promedio de 6 grabaciones por sujeto. La división
+train/test del Experimento N\textdegree{}1 (Sección~\ref{sec:exp1}) se realizó a nivel de
+grabación, no de paciente, lo que implica que distintas grabaciones de una misma persona
+pudieron quedar repartidas entre entrenamiento y prueba, un riesgo de fuga de datos
+documentado en trabajos previos que utilizan este mismo dataset.
+
+Para cuantificar este efecto, se implementó una validación cruzada agrupada por paciente
+(\textit{GroupKFold}, $k=5$), donde todas las grabaciones de un mismo sujeto se mantienen
+siempre en el mismo fold, y SMOTE se ajusta exclusivamente con los datos de entrenamiento de
+cada fold (Sección~\ref{sec:decisiones}). No se contó con un segundo cohorte independiente
+para una validación externa en sentido estricto; esta validación agrupada por paciente se
+adopta como la aproximación metodológicamente más rigurosa posible dentro de los datos
+disponibles.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Métrica} & \textbf{LR (simple)} & \textbf{LR (paciente)} & \textbf{RF (simple)} & \textbf{RF (paciente)} \\
+        \midrule
+        Accuracy & 83.1\% & 75.6\% $\pm$ 8.8\%  & 93.2\% & 79.9\% $\pm$ 9.5\% \\
+        F2-Score & 0.780  & 0.822 $\pm$ 0.128   & 0.909  & 0.902 $\pm$ 0.049 \\
+        AUC-ROC  & 0.898  & \textbf{0.822 $\pm$ 0.110} & 0.996  & \textbf{0.854 $\pm$ 0.121} \\
+        \bottomrule
+    \end{tabular}
+    \normalsize
+    \caption{Comparación de desempeño entre el split simple por grabación
+    ($n_{\text{test}}=59$) y la validación cruzada agrupada por paciente (\textit{GroupKFold},
+    $k=5$, media $\pm$ desviación estándar entre folds). ``Simple'' = split por grabación
+    (Sección~\ref{sec:exp1}); ``paciente'' = \textit{GroupKFold} por paciente. Valores en
+    negrita indican la caída más pronunciada de cada modelo.}
+    \label{tab:validacion-paciente}
+\end{table}
+
+Ambos modelos pierden desempeño bajo esta validación más exigente, pero de forma desigual:
+el AUC-ROC del Random Forest cae 0.142 puntos (de 0.996 a 0.854), mientras que el de la
+Regresión Logística cae solo 0.076 (de 0.898 a 0.822), es decir, la mitad. El valor casi perfecto
+del Random Forest en el split original, ya señalado como sospechoso en la
+Sección~\ref{sec:exp1} para un set de prueba de 59 muestras, se confirma como consecuencia,
+al menos en parte, de la fuga de datos a nivel de paciente.
+
+Este resultado matiza la disyuntiva central del proyecto: la ventaja en desempeño del Random
+Forest sobre la Regresión Logística, que en el Experimento N\textdegree{}1 parecía
+considerable, se reduce notablemente cuando ambos modelos se evalúan sobre pacientes
+genuinamente nuevos. La Regresión Logística no solo ofrece una interpretación
+neurofisiológica directa de sus coeficientes (Sección~\ref{sec:interpretabilidad}), sino que
+además resultó ser el modelo más estable frente a una validación más realista, un
+argumento adicional a favor de su uso como herramienta de tamizaje clínico, que se retoma
+tras la optimización de hiperparámetros en la Sección~\ref{sec:gridsearch}.
+
+\subsection{Optimización de Hiperparámetros y Experimento N\textdegree{}2}
+\label{sec:gridsearch}
+
+\paragraph{Búsqueda en grilla.} Se optimizaron los hiperparámetros de ambos modelos mediante
+\textit{GridSearchCV}, utilizando como esquema de validación el mismo \textit{GroupKFold}
+por paciente ($k=5$) de la Sección~\ref{sec:validacion-paciente}, con SMOTE reajustado
+dentro de cada fold de entrenamiento (Sección~\ref{sec:decisiones}). Para la Regresión
+Logística se exploró conjuntamente el tipo de regularización (L1, L2, Elastic Net) y la
+fuerza de regularización $C$; para el Random Forest, la profundidad máxima, el número de
+árboles y el tamaño mínimo de hoja.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{l p{6.8cm} c}
+        \toprule
+        \textbf{Modelo} & \textbf{Hiperparámetros óptimos} & \textbf{AUC-ROC (CV por paciente)} \\
+        \midrule
+        Reg. Logística & $C=0.01$, \texttt{penalty=elasticnet}, \texttt{l1\_ratio=0.3} & 0.895 \\[4pt]
+        Random Forest  & \texttt{max\_depth=10}, \texttt{min\_samples\_leaf=2}, \texttt{n\_estimators=200} & 0.882 \\
+        \bottomrule
+    \end{tabular}
+    \normalsize
+    \caption{Mejores hiperparámetros encontrados por \textit{GridSearchCV}, evaluados
+    mediante validación cruzada agrupada por paciente.}
+    \label{tab:gridsearch}
+\end{table}
+
+El valor de $C=0.01$, el más bajo de la grilla explorada, indica que el modelo
+requiere una regularización considerablemente más fuerte que el valor por defecto
+($C=1.0$) para generalizar bien a pacientes nuevos, dado el tamaño reducido de la muestra
+(32 pacientes). Con estos hiperparámetros óptimos, el AUC-ROC de la Regresión Logística bajo
+validación por paciente mejora de 0.822 (Tabla~\ref{tab:validacion-paciente}) a 0.895, y el
+del Random Forest mejora de 0.854 a 0.882. Bajo esta validación, la que se considera
+metodológicamente correcta en este trabajo, \textbf{la Regresión Logística optimizada
+supera al Random Forest optimizado} (0.895 vs.\ 0.882).
+
+\paragraph{Comparación L1, L2 y Elastic Net.} El resultado óptimo (Elastic Net,
+\texttt{l1\_ratio=0.3}) corresponde a una combinación predominantemente L2 (70\%) con un
+componente L1 menor (30\%). Se examinaron los coeficientes de este modelo para determinar si
+el componente L1 eliminó alguna de las 8 variables seleccionadas manualmente
+(Tabla~\ref{tab:elasticnet-coef}).
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Variable} & \textbf{Coeficiente (Elastic Net)} \\
+        \midrule
+        spread1      &  0.262 \\
+        PPE          &  0.212 \\
+        spread2      &  0.145 \\
+        MDVP:Shimmer &  0.091 \\
+        MDVP:APQ     &  0.072 \\
+        MDVP:Flo     & $-$0.050 \\
+        HNR          & $-$0.024 \\
+        MDVP:Fo      & $-$0.007 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Coeficientes del modelo Elastic Net óptimo ($C=0.01$, \texttt{l1\_ratio=0.3}).}
+    \label{tab:elasticnet-coef}
+\end{table}
+
+Ninguna variable fue eliminada por completo, lo que confirma que la selección clínica
+original de las 8 variables (Sección~\ref{sec:dataset}) ya era razonablemente eficiente: ni
+siquiera otorgándole al modelo la libertad de descartar variables, decidió prescindir de
+alguna. Además, el orden de importancia coincide con el reportado en la
+Sección~\ref{sec:interpretabilidad}, con spread1, PPE y spread2 a la cabeza.
+
+Un resultado adicional es especialmente relevante: en este modelo, HNR, MDVP:Fo y MDVP:Flo
+presentan signo \emph{negativo} (la dirección biológicamente correcta) sin necesidad de
+la corrección manual por correlación empírica aplicada en la
+Sección~\ref{sec:interpretabilidad}. Este modelo, entrenado con SMOTE correctamente
+reajustado dentro de cada fold y con mayor regularización, llega a la dirección correcta por
+sí solo. Esto revalida, de forma independiente, el diagnóstico de la
+Sección~\ref{sec:decisiones}: la distorsión de signo observada originalmente no era un
+problema inherente a la Regresión Logística, sino específicamente del efecto de SMOTE
+aplicado antes de la partición de los datos.
+
+\paragraph{Experimento N\textdegree{}2: reentrenamiento con hiperparámetros óptimos.} Para
+obtener una comparación directa con el Experimento N\textdegree{}1, ambos modelos se
+reentrenaron con los hiperparámetros de la Tabla~\ref{tab:gridsearch} sobre el mismo split
+80/20 por grabación de la Sección~\ref{sec:exp1}.
+
+\begin{table}[htbp]
+    \centering
+    \begin{tabular}{lccc}
+        \toprule
+        \textbf{Modelo} & \textbf{Accuracy} & \textbf{F2-Score} & \textbf{AUC-ROC} \\
+        \midrule
+        Reg. Logística (óptima) & 81.4\% & 0.750 & 0.891 \\
+        Random Forest (óptimo)  & 94.9\% & 0.915 & 0.997 \\
+        \bottomrule
+    \end{tabular}
+    \caption{Métricas del Experimento N\textdegree{}2 (modelos con hiperparámetros óptimos,
+    evaluados sobre el split del Experimento N\textdegree{}1).}
+    \label{tab:exp2-metricas}
+\end{table}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figures/fig13_experimento2_matrices.png}
+    \caption{Matrices de confusión del Experimento N\textdegree{}2 (modelos optimizados,
+    mismo split que el Experimento N\textdegree{}1).}
+    \label{fig:exp2}
+\end{figure}
+
+Comparado con el Experimento N\textdegree{}1 (Tabla~\ref{tab:exp1-metricas}), el resultado es
+en apariencia paradójico: la Regresión Logística ``óptima'' rinde \emph{peor} en este split
+que la configuración por defecto (AUC $0.898 \rightarrow 0.891$; Accuracy $83.1\%
+\rightarrow 81.4\%$), mientras que el Random Forest mejora levemente (AUC $0.996 \rightarrow
+0.997$; Accuracy $93.2\% \rightarrow 94.9\%$).
+
+Esto se explica porque los hiperparámetros óptimos fueron seleccionados para maximizar la
+generalización a pacientes nuevos (validación por \textit{GroupKFold}), un objetivo distinto
+y más exigente que ajustarse bien a un split que ya se demostró afectado por fuga de
+datos (Sección~\ref{sec:validacion-paciente}). Una regularización fuerte ($C=0.01$) protege
+contra el sobreajuste a pacientes específicos, pero no puede aprovechar la "facilidad
+artificial" que ofrece un split con grabaciones repetidas del mismo paciente entre
+entrenamiento y prueba; un modelo con regularización débil sí puede explotar esa facilidad,
+anotándose una mejora que no refleja generalización real. El Random Forest, al ser menos
+sensible a este tipo de regularización explícita, se mantiene prácticamente sin cambios en
+ambos escenarios.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Escenario} & \textbf{AUC-ROC LR} & \textbf{AUC-ROC RF} \\
+        \midrule
+        Split con fuga, hiperparámetros por defecto (Exp.\ N\textdegree{}1) & 0.898 & 0.996 \\
+        Split con fuga, hiperparámetros óptimos (Exp.\ N\textdegree{}2)     & 0.891 & 0.997 \\
+        Validación por paciente, hiperparámetros por defecto                & 0.822 & 0.854 \\
+        Validación por paciente, hiperparámetros óptimos                    & \textbf{0.895} & 0.882 \\
+        \bottomrule
+    \end{tabular}
+    \normalsize
+    \caption{Síntesis de los cuatro escenarios de evaluación. En el split con fuga de datos,
+    el Random Forest domina de forma prácticamente insensible a los hiperparámetros; bajo
+    validación por paciente, la optimización de hiperparámetros sí importa, y es ahí donde la
+    Regresión Logística termina superando al Random Forest.}
+    \label{tab:sintesis-cuatro-escenarios}
+\end{table}
+
+Esta tabla de síntesis es, en cierto sentido, el resultado central del proyecto: el split
+con fuga de datos es un juez poco confiable para comparar modelos, porque premia
+configuraciones que explotan esa fuga en lugar de generalizar. Bajo la validación
+metodológicamente correcta, la Regresión Logística optimizada, interpretable y con
+coeficientes que ya se corrigen espontáneamente hacia la dirección biológicamente correcta,
+alcanza el mejor desempeño del proyecto, revirtiendo la conclusión que sugería el split
+original.
+
+% --------------------------------------------------------
+% 5. ANÁLISIS CRÍTICO
+% --------------------------------------------------------
+\section{Análisis Crítico}
+\label{sec:analisis-critico}
+
+\subsection{Comparación con la literatura}
+
+Los dos trabajos que sirvieron de referencia para este proyecto, \citet{swain2024} y
+\citet{alshammri2023}, reportan Accuracy entre 90\% y 98\% usando este mismo dataset,
+principalmente con Random Forest u otros ensambles de árboles. El Random Forest del
+Experimento N\textdegree{}1 (93.2\%) y el del Experimento N\textdegree{}2 (94.9\%) caen
+dentro de ese rango, de modo que en términos de exactitud bruta este trabajo reproduce lo
+reportado en la literatura. La Regresión Logística, en cambio, se queda por debajo (83.1\% y
+81.4\% respectivamente), algo esperable considerando que ninguno de los dos estudios de
+referencia utiliza un modelo lineal como protagonista.
+
+Sin embargo, comparar solo Accuracy deja fuera la pregunta que le interesa a este trabajo.
+Ni Swain et al.\ ni Alshammri et al.\ especifican en sus artículos si la partición de datos
+se hizo por paciente o por grabación individual. Dado que la documentación pública del
+dataset de UCI ni siquiera reporta correctamente el número de sujetos (la discrepancia de 31
+vs.\ 32 documentada en la Sección~\ref{sec:dataset}), es razonable preguntarse si sus cifras
+de 90--98\% de Accuracy podrían estar sujetas al mismo problema de fuga de datos identificado
+en la Sección~\ref{sec:validacion-paciente}. No es posible afirmarlo con certeza sin acceso
+al código de esos estudios, pero la caída de casi 15 puntos porcentuales observada aquí al
+pasar de un split por grabación a uno por paciente sugiere que las cifras reportadas en la
+literatura deberían leerse con cautela, y no asumirse como el techo real de lo que estos
+modelos pueden lograr frente a un paciente genuinamente nuevo.
+
+\subsection{La disyuntiva interpretabilidad-desempeño, revisada}
+
+La pregunta que abrió este proyecto (Sección~\ref{sec:introduccion}) era si un modelo
+interpretable puede alcanzar un desempeño clínicamente aceptable frente a uno de caja negra.
+Los experimentos de la Sección~\ref{sec:resultados} dan una respuesta más matizada de lo que
+se anticipaba al comienzo.
+
+Bajo el split original, la respuesta parecía negativa: el Random Forest superó a la
+Regresión Logística en todas las métricas, con una diferencia clínicamente relevante en
+falsos negativos (Sección~\ref{sec:exp1}). Esa conclusión se mantuvo incluso después de
+optimizar hiperparámetros sobre ese mismo split (Experimento N\textdegree{}2,
+Sección~\ref{sec:gridsearch}). El panorama cambia por completo bajo la validación por
+paciente (Tabla~\ref{tab:sintesis-cuatro-escenarios}): ahí, la Regresión Logística
+optimizada (AUC = 0.895) supera al Random Forest optimizado (AUC = 0.882). La disyuntiva
+entre exactitud e interpretabilidad, planteada como pregunta de investigación, resultó no
+ser tan real como sugería la evidencia inicial: buena parte de la ventaja aparente del
+modelo de caja negra dependía de una validación metodológicamente débil, no de una capacidad
+de modelado genuinamente superior.
+
+Esto no significa que el Random Forest ni el análisis SHAP hayan sido un ejercicio inútil.
+El gráfico de dependencia de MDVP:Fo (Sección~\ref{sec:interpretabilidad}) mostró una
+interacción no lineal real que la Regresión Logística no puede representar por su
+estructura funcional. Ese hallazgo tiene valor en sí mismo, aunque no se haya traducido en
+una ventaja de desempeño bajo validación rigurosa. Dicho de otro modo: el Random Forest sí
+capta algo que la Regresión Logística no puede captar, pero ese algo extra no bastó, en este
+dataset, para compensar su mayor sensibilidad a la fuga de datos.
+
+\subsection{Limitaciones del tamaño muestral}
+
+Con 32 pacientes, cualquier partición cruzada implica folds de validación con muy pocos
+sujetos (entre 6 y 7 en el esquema de \textit{GroupKFold} usado,
+Sección~\ref{sec:validacion-paciente}). Esto se refleja en desviaciones estándar amplias
+para las métricas bajo validación por paciente (por ejemplo, AUC-ROC $= 0.822 \pm 0.110$
+para la Regresión Logística), lo que indica que el desempeño puede variar bastante según
+qué pacientes específicos caigan en cada fold. Con una muestra tan pequeña no es posible
+calcular intervalos de confianza estrechos, ni garantizar que estos resultados se
+reproduzcan exactamente con otra semilla aleatoria.
+
+El uso de SMOTE agrava parcialmente este problema. Al generar muestras sintéticas a partir
+de solo 48 sujetos sanos originales, existe un límite real a cuánta información nueva puede
+aportar la técnica, más allá de interpolar entre los mismos pocos casos disponibles. Esto no
+invalida los resultados obtenidos, pero sí sugiere que las cifras de desempeño de este
+trabajo deben tratarse como una estimación razonable dado el contexto, no como un número
+definitivo.
+
+\subsection{Otras limitaciones encontradas durante el desarrollo}
+
+Además del tamaño muestral, quedan otras limitaciones que surgieron durante la ejecución del
+proyecto y que conviene dejar registradas:
+
+\begin{itemize}
+    \item No se contó con un segundo cohorte de pacientes independiente. La validación por
+    paciente de la Sección~\ref{sec:validacion-paciente} es la aproximación más cercana a una
+    validación externa que fue posible construir con los datos disponibles, pero no la
+    reemplaza.
+    \item La búsqueda de hiperparámetros (Sección~\ref{sec:gridsearch}) se limitó a una
+    grilla acotada, elegida por el tiempo de cómputo disponible. No puede descartarse que
+    existan combinaciones fuera de esa grilla con mejor desempeño.
+    \item El Experimento N\textdegree{}2 se evaluó sobre un único split de prueba, por lo
+    que sus cifras puntuales heredan cierta variabilidad propia de una sola partición, a
+    diferencia de las métricas de la Sección~\ref{sec:validacion-paciente}, que promedian
+    varios folds.
+    \item SHAP resuelve el problema de interpretabilidad del Random Forest a nivel de cada
+    predicción individual, pero no ofrece un resumen tan simple y transportable como un
+    coeficiente de regresión. Comunicarle a un equipo clínico que ``esta variable suma 1.4
+    unidades de log-odds'' es, en la práctica, más directo que explicar un gráfico de
+    dependencia SHAP caso por caso.
+\end{itemize}
+
+% --------------------------------------------------------
+% 6. CONCLUSIONES Y TRABAJO FUTURO
+% --------------------------------------------------------
+\section{Conclusiones y Trabajo Futuro}
+\label{sec:conclusiones}
+
+\subsection{Respuesta a la pregunta de investigación}
+
+La pregunta que abrió este trabajo (Sección~\ref{sec:introduccion}) fue si un modelo
+interpretable puede alcanzar un desempeño clínicamente aceptable como herramienta de
+tamizaje para la EP, explicando al mismo tiempo su razonamiento en términos
+neurofisiológicos. La respuesta, a la luz de los experimentos desarrollados, es que sí,
+con una condición importante: la respuesta depende de cómo se valide el modelo.
+
+Bajo una validación estándar por grabación, la Regresión Logística cumplió el umbral
+clínico propuesto (AUC-ROC $\geq 0.80$) pero quedó por debajo del Random Forest en las tres
+métricas principales. Bajo una validación agrupada por paciente, metodológicamente más
+exigente, la Regresión Logística optimizada no solo mantuvo un desempeño clínicamente
+aceptable, sino que superó al Random Forest optimizado. Y en ningún momento dejó de ofrecer
+lo que el Random Forest no puede: coeficientes con dirección y magnitud interpretables,
+conectados a la neurofisiología conocida de la disfonía parkinsoniana: temblor laríngeo,
+bradicinesia, inestabilidad de presión subglótica.
+
+\subsection{El hallazgo de la fuga de datos}
+
+Si hay un resultado que atraviesa todo este informe, es el de la
+Sección~\ref{sec:validacion-paciente}: la partición de datos por grabación, en vez de por
+paciente, infla artificialmente el desempeño reportado, y lo hace de forma desigual entre
+modelos. El Random Forest, que parecía casi perfecto bajo el split original (AUC = 0.996),
+perdió 0.14 puntos de AUC bajo la validación correcta. La Regresión Logística, más simple,
+perdió menos de la mitad de eso.
+
+Este hallazgo no estaba contemplado en el plan original del proyecto; surgió al revisar con
+más detalle cómo estaba construido el dataset. Su implicación va más allá de este trabajo
+puntual: cualquier estudio que utilice este mismo dataset de UCI sin dividir los datos por
+paciente corre el riesgo de reportar un desempeño que no es representativo de cómo se
+comportaría el modelo frente a un paciente nuevo en la clínica. Esto incluye,
+potencialmente, a parte de la literatura discutida en la
+Sección~\ref{sec:analisis-critico}.
+
+\subsection{Trabajo futuro}
+
+Quedan tres líneas de trabajo que no se abordaron en esta entrega, por restricciones de
+tiempo más que por falta de relevancia.
+
+\paragraph{SMOTE-Tomek.} Este trabajo corrigió el efecto distorsionador de SMOTE sobre los
+coeficientes de la Regresión Logística (Sección~\ref{sec:interpretabilidad}) mediante
+validación empírica y, de forma independiente, mediante el modelo Elastic Net
+(Sección~\ref{sec:gridsearch}). Una comparación completa entre SMOTE y SMOTE-Tomek, que
+además de generar muestras sintéticas elimina puntos ambiguos cerca de la frontera entre
+clases, permitiría evaluar si una técnica de balance más conservadora reduce esa distorsión
+desde el origen, en lugar de corregirla después.
+
+\paragraph{Validación cruzada con $k=10$.} Con los 32 pacientes actuales, un $k=10$ dejaría
+folds de validación de apenas 3 personas, insuficientes para estimar métricas como AUC-ROC
+de forma confiable, ya que algunos folds podrían quedar sin representación de alguna clase.
+Esta línea de trabajo cobra sentido si en el futuro se dispone de un dataset más grande, ya
+sea una versión ampliada de este mismo estudio o un dataset acústico distinto con más
+sujetos.
+
+\paragraph{Validación externa con cohorte independiente.} La validación por paciente de la
+Sección~\ref{sec:validacion-paciente} es la mejor aproximación posible con los datos
+disponibles, pero no reemplaza una validación externa real: evaluar el modelo entrenado en
+este trabajo sobre grabaciones de voz de pacientes de un centro clínico distinto, nunca
+vistas durante el desarrollo. Esa sería la prueba más exigente, y más convincente, de que los
+hallazgos de este trabajo generalizan más allá del dataset de \citet{little2009}.
+
+En conjunto, estas tres líneas apuntan en la misma dirección: robustecer, con más datos y
+más validaciones independientes, un hallazgo que, con lo disponible hasta ahora,
+se sostiene desde ángulos distintos: la corrección por correlación empírica, la validación
+por paciente, y la confirmación espontánea del modelo Elastic Net.
+
+% --------------------------------------------------------
+% BIBLIOGRAFÍA
+% --------------------------------------------------------
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\end{document}
